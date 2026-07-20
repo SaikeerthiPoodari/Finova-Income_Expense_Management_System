@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | Finova Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-full items-center justify-center bg-slate-100 p-4 font-[Inter] dark:bg-slate-950">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl dark:bg-slate-900">
+    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Create account</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Register to access the dashboard.</p>
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 font-semibold text-white">Register</button>
+    </form>
+    <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">Already have an account? <a class="font-semibold text-cyan-600" href="{% url 'login' %}">Login</a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{% extends "admin/base_site.html" %}
+{% load admin_dashboard %}
+
+{% block content %}
+<div class="finova-dashboard">
+  <section class="finova-hero">
+    <div>
+      <p class="finova-kicker finova-kicker--dark">Operations Console</p>
+      <h1>Control the platform with clearer signals and faster decisions.</h1>
+      <p class="finova-hero__copy">This workspace brings together finance activity, user administration, and loan operations in a cleaner professional layout built for day-to-day admin work.</p>
+    </div>
+    <div class="finova-hero__actions">
+      <a class="button" href="{% url 'admin:finance_transaction_changelist' %}">Review Transactions</a>
+      <a class="button finova-button--secondary" href="{% url 'admin:finance_loan_changelist' %}">Open Loan Queue</a>
+    </div>
+  </section>
+
+  {% finova_dashboard_metrics %}
+
+  <section class="finova-grid">
+    <div class="finova-panel">
+      <div class="finova-panel__header">
+        <div>
+          <p class="finova-panel__eyebrow">Workspace</p>
+          <h2>Admin Areas</h2>
+        </div>
+      </div>
+      <div class="finova-app-grid">
+        {% for app in app_list %}
+          <article class="finova-app-card">
+            <div class="finova-app-card__top">
+              <div>
+                <p class="finova-app-card__eyebrow">Module</p>
+                <h3>{{ app.name }}</h3>
+              </div>
+              {% if app.app_url %}
+                <a href="{{ app.app_url }}">Open</a>
+              {% endif %}
+            </div>
+            <ul class="finova-model-list">
+              {% for model in app.models %}
+                <li>
+                  <span>{{ model.name }}</span>
+                  <span class="finova-model-actions">
+                    {% if model.admin_url %}<a href="{{ model.admin_url }}">Manage</a>{% endif %}
+                    {% if model.add_url %}<a href="{{ model.add_url }}">Add</a>{% endif %}
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="finova-stack">
+      <div class="finova-panel">
+        <div class="finova-panel__header">
+          <div>
+            <p class="finova-panel__eyebrow">Queue Health</p>
+            <h2>Loan Pipeline</h2>
+          </div>
+        </div>
+        {% finova_loan_pipeline %}
+      </div>
+
+      <div class="finova-panel">
+        <div class="finova-panel__header">
+          <div>
+            <p class="finova-panel__eyebrow">At A Glance</p>
+            <h2>Operational Snapshot</h2>
+          </div>
+        </div>
+        {% finova_ops_snapshot %}
+      </div>
+    </div>
+  </section>
+
+  <section class="finova-panel">
+    <div class="finova-panel__header">
+      <div>
+        <p class="finova-panel__eyebrow">Ledger Feed</p>
+        <h2>Recent Transactions</h2>
+      </div>
+      <a href="{% url 'admin:finance_transaction_changelist' %}">View all</a>
+    </div>
+    {% finova_recent_transactions 7 %}
+  </section>
+</div>
+{% endblock %}

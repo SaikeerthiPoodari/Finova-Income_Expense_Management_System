@@ -1,0 +1,460 @@
+{% extends "finance/base.html" %}
+{% block title %}Transactions | Finova Pro{% endblock %}
+
+{% block content %}
+<section class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+  <article id="scan-pay" class="glass-card rounded-2xl p-6 shadow-lg">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-lg font-semibold">Your Payment QR</h3>
+        <p class="text-xs text-slate-500">Other Finova users can scan this code to send money directly to your selected account.</p>
+      </div>
+      {% if receive_qr_accounts %}
+        <form method="get" class="flex items-end gap-2">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-500">Receive Into</label>
+            <select name="receive_account" class="rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" onchange="this.form.submit()">
+              {% for account in receive_qr_accounts %}
+                <option value="{{ account.id }}" {% if receive_qr_account and receive_qr_account.id == account.id %}selected{% endif %}>{{ account.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if receive_qr_account %}
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-center">
+        <div>
+          <div class="rounded-2xl border border-slate-200 bg-white/70 p-4 dark:border-slate-700 dark:bg-slate-900/40">
+            <div class="flex items-center gap-3">
+              {% if receive_qr_avatar_url %}
+                <img src="{{ receive_qr_avatar_url }}" alt="avatar" class="h-12 w-12 rounded-full object-cover">
+              {% else %}
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-200">
+                  <i class="fa-solid fa-user"></i>
+                </div>
+              {% endif %}
+              <div>
+                <p class="text-sm font-semibold">{{ receive_qr_display_name }}</p>
+                <p class="mt-1 text-sm text-slate-500">Receiving account: {{ receive_qr_account.name }}</p>
+                <p class="text-xs text-slate-500">Share this QR with another user so they can pay you from their account.</p>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="mb-1 block text-sm font-medium">QR Payload</label>
+            <textarea readonly class="min-h-[96px] w-full rounded-xl border border-slate-300 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900">{{ user_qr_payload }}</textarea>
+          </div>
+        </div>
+        <div class="mx-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700">
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data={{ user_qr_payload|urlencode }}"
+            alt="Payment QR for {{ receive_qr_account.name }}"
+            class="h-56 w-56 rounded-2xl"
+          />
+        </div>
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:border-slate-700">
+        Create at least one account first to generate your payment QR.
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-lg font-semibold">Scan User QR and Pay</h3>
+        <p class="text-xs text-slate-500">Scan another Finova user's QR code, confirm the amount, and transfer from your account.</p>
+      </div>
+      <div class="space-x-2">
+        <button type="button" id="qrStartBtn" class="rounded-lg bg-slate-900 px-3 py-2 text-sm text-white dark:bg-slate-200 dark:text-slate-900">Start Scan</button>
+        <button type="button" id="qrStopBtn" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700">Stop</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+        <p id="qrStatus" class="mb-2 text-xs text-slate-500">Scanner ready. Click Start Scan.</p>
+        <video id="qrVideo" class="hidden w-full rounded-lg border border-slate-200 dark:border-slate-700" autoplay playsinline muted></video>
+        <div id="qrReader" class="min-h-[180px] rounded-lg border border-dashed border-slate-300 p-3 text-xs text-slate-500 dark:border-slate-700">
+          Camera preview appears here after Start Scan.
+        </div>
+        <div class="mt-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-900">
+          <div class="flex items-center gap-3">
+            <img id="qrSummaryAvatar" src="" alt="" class="hidden h-12 w-12 rounded-full object-cover">
+            <div id="qrSummaryFallback" class="flex h-12 w-12 items-center justify-center rounded-full bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-200">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div>
+              <p id="qrSummaryName" class="font-semibold">No receiver scanned</p>
+              <p id="qrSummaryAccount" class="text-xs text-slate-500">Scan to preview receiver details</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'transaction_qr_pay' %}" class="space-y-3">
+        {% csrf_token %}
+        {% if qr_payment_form.non_field_errors %}<p class="text-xs text-rose-500">{{ qr_payment_form.non_field_errors|striptags }}</p>{% endif %}
+        {{ qr_payment_form.qr_payload }}
+        <div><label class="mb-1 block text-sm font-medium">{{ qr_payment_form.amount.label }}</label>{{ qr_payment_form.amount }}{% if qr_payment_form.amount.errors %}<p class="mt-1 text-xs text-rose-500">{{ qr_payment_form.amount.errors|striptags }}</p>{% endif %}</div>
+        <div><label class="mb-1 block text-sm font-medium">{{ qr_payment_form.from_account.label }}</label>{{ qr_payment_form.from_account }}{% if qr_payment_form.from_account.errors %}<p class="mt-1 text-xs text-rose-500">{{ qr_payment_form.from_account.errors|striptags }}</p>{% endif %}</div>
+        <div><label class="mb-1 block text-sm font-medium">{{ qr_payment_form.account_pin.label }}</label>{{ qr_payment_form.account_pin }}{% if qr_payment_form.account_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ qr_payment_form.account_pin.errors|striptags }}</p>{% endif %}</div>
+        <div class="rounded-xl border border-cyan-200 bg-cyan-50/70 p-4 text-sm dark:border-cyan-800 dark:bg-cyan-950/20">
+          After scanning, only enter the amount, choose your account, and confirm with your PIN.
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 font-semibold text-white">Pay Scanned User</button>
+      </form>
+    </div>
+  </article>
+</section>
+
+<section class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Request Money</h3>
+    <form method="post" action="{% url 'payment_request_create' %}" class="space-y-3">
+      {% csrf_token %}
+      {% for field in payment_request_form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Send Request</button>
+    </form>
+    <div class="mt-4 space-y-2 text-sm">
+      {% for item in outgoing_payment_requests %}
+        <div class="rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
+          <p class="font-medium">{{ item.payer.username }} • ${{ item.amount|floatformat:2 }}</p>
+          <p class="text-xs text-slate-500">{{ item.get_status_display }}{% if item.note %} • {{ item.note }}{% endif %}</p>
+        </div>
+      {% empty %}
+        <p class="text-slate-500">No requests yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Pending Approvals</h3>
+    <div class="space-y-3">
+      {% for item in incoming_payment_requests %}
+        <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          <p class="font-semibold">{{ item.requester.username }} requested ${{ item.amount|floatformat:2 }}</p>
+          <p class="text-sm text-slate-500">To {{ item.recipient_account.name }}{% if item.note %} • {{ item.note }}{% endif %}</p>
+          <form method="post" action="{% url 'payment_request_decide' item.id 'approve' %}" class="mt-3 space-y-2">
+            {% csrf_token %}
+            {% for field in item.approval_form %}
+              <div>
+                <label class="mb-1 block text-xs font-medium">{{ field.label }}</label>
+                {{ field }}
+              </div>
+            {% endfor %}
+            <button class="rounded-lg bg-cyan-600 px-3 py-2 text-sm text-white">Approve & Pay</button>
+          </form>
+          <form method="post" action="{% url 'payment_request_decide' item.id 'decline' %}" class="mt-2">
+            {% csrf_token %}
+            <button class="rounded-lg border border-rose-300 px-3 py-2 text-sm text-rose-600 dark:border-rose-800">Decline</button>
+          </form>
+        </div>
+      {% empty %}
+        <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">No pending requests.</div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Beneficiaries / Favorites</h3>
+    <form method="post" action="{% url 'beneficiary_create' %}" class="space-y-3">
+      {% csrf_token %}
+      <div>
+        <label class="mb-1 block text-sm font-medium">Destination account</label>
+        <select name="account" class="w-full rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+          {% for account in beneficiary_accounts %}
+            <option value="{{ account.id }}">{{ account.user.username }} • {{ account.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-sm font-medium">Nickname</label>
+        <input name="nickname" class="w-full rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" placeholder="Mom, Landlord, Roommate">
+      </div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_favorite" checked> Mark as favorite</label>
+      <button class="rounded-xl border border-slate-300 px-4 py-2 text-sm dark:border-slate-700">Save Beneficiary</button>
+    </form>
+    <div class="mt-4 space-y-2">
+      {% for item in favorite_beneficiaries %}
+        <div class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+          <p class="font-medium">{{ item.nickname|default:item.account.user.username }}</p>
+          <p class="text-xs text-slate-500">{{ item.account.name }} • {{ item.account.user.username }}</p>
+        </div>
+      {% empty %}
+        <p class="text-sm text-slate-500">No saved beneficiaries yet.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-1">
+    <h3 class="mb-4 text-lg font-semibold">Add Transaction</h3>
+    <form method="post" action="{% url 'transaction_add' %}" class="space-y-3">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="text-xs text-rose-500">{{ form.non_field_errors|striptags }}</p>{% endif %}
+      {{ form.confirm_over_budget }}
+      <div><label class="mb-1 block text-sm font-medium">{{ form.amount.label }}</label>{{ form.amount }}{% if form.amount.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.amount.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.type.label }}</label>{{ form.type }}{% if form.type.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.type.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.category.label }}</label>{{ form.category }}{% if form.category.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.category.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.new_category_name.label }}</label>{{ form.new_category_name }}{% if form.new_category_name.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.new_category_name.errors|striptags }}</p>{% endif %}</div>
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div><label class="mb-1 block text-sm font-medium">{{ form.new_category_icon.label }}</label>{{ form.new_category_icon }}{% if form.new_category_icon.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.new_category_icon.errors|striptags }}</p>{% endif %}</div>
+        <div><label class="mb-1 block text-sm font-medium">{{ form.new_category_color.label }}</label>{{ form.new_category_color }}{% if form.new_category_color.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.new_category_color.errors|striptags }}</p>{% endif %}</div>
+      </div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.account.label }}</label>{{ form.account }}{% if form.account.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.account.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.account_pin.label }}</label>{{ form.account_pin }}{% if form.account_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.account_pin.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.description.label }}</label>{{ form.description }}{% if form.description.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.description.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.date.label }}</label>{{ form.date }}{% if form.date.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.date.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.is_recurring.label }}</label>{{ form.is_recurring }}{% if form.is_recurring.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.is_recurring.errors|striptags }}</p>{% endif %}</div>
+      <div><label class="mb-1 block text-sm font-medium">{{ form.recurring_frequency.label }}</label>{{ form.recurring_frequency }}{% if form.recurring_frequency.errors %}<p class="mt-1 text-xs text-rose-500">{{ form.recurring_frequency.errors|striptags }}</p>{% endif %}</div>
+      <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 font-semibold text-white shadow-lg transition duration-300 hover:scale-[1.02]">Add Transaction</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-2">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-lg font-semibold">Transaction History</h3>
+      <a href="{% url 'export_transactions_csv' %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Export CSV</a>
+    </div>
+
+    <form method="get" class="mb-4 grid grid-cols-1 gap-2 md:grid-cols-6">
+      <input name="q" value="{{ q }}" placeholder="Search" class="rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" />
+      <select name="type" class="rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+        <option value="">All types</option>
+        <option value="income" {% if type_filter == "income" %}selected{% endif %}>Income</option>
+        <option value="expense" {% if type_filter == "expense" %}selected{% endif %}>Expense</option>
+      </select>
+      <select name="account" class="rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+        <option value="">All accounts</option>
+        {% for account in accounts %}
+          <option value="{{ account.id }}" {% if account_filter == account.id|stringformat:"s" %}selected{% endif %}>{{ account.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="category" class="rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+        <option value="">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" class="rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+        <option value="-date" {% if sort == "-date" %}selected{% endif %}>Newest</option>
+        <option value="date" {% if sort == "date" %}selected{% endif %}>Oldest</option>
+        <option value="-amount" {% if sort == "-amount" %}selected{% endif %}>Amount high-low</option>
+        <option value="amount" {% if sort == "amount" %}selected{% endif %}>Amount low-high</option>
+      </select>
+      <button class="rounded-xl bg-slate-900 px-3 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Filter</button>
+    </form>
+
+    {% if page_obj %}
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+        <table class="min-w-full text-sm">
+          <thead class="sticky top-0 bg-slate-50 dark:bg-slate-900">
+            <tr>
+              <th class="px-4 py-3 text-left">Date</th>
+              <th class="px-4 py-3 text-left">Description</th>
+              <th class="px-4 py-3 text-left">Type</th>
+              <th class="px-4 py-3 text-left">Category</th>
+              <th class="px-4 py-3 text-left">Account</th>
+              <th class="px-4 py-3 text-right">Amount</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in page_obj %}
+              <tr class="border-t border-slate-100 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900/60">
+                <td class="px-4 py-3">{{ tx.date }}</td>
+                <td class="px-4 py-3">{{ tx.description }}</td>
+                <td class="px-4 py-3">{{ tx.get_type_display }}</td>
+                <td class="px-4 py-3">{{ tx.category.name|default:"-" }}</td>
+                <td class="px-4 py-3">{{ tx.account.name|default:"-" }}</td>
+                <td class="px-4 py-3 text-right font-semibold {% if tx.type == 'income' %}text-emerald-600{% else %}text-rose-600{% endif %}">${{ tx.amount|floatformat:2 }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex justify-end gap-2">
+                    <a href="{% url 'transaction_edit' tx.id %}" class="rounded-lg border border-slate-300 px-2 py-1 text-xs dark:border-slate-700">Edit</a>
+                    <form method="post" action="{% url 'transaction_delete' tx.id %}">
+                      {% csrf_token %}
+                      <button class="rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-600 dark:border-rose-700">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm">
+        <p>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+        <div class="space-x-1">
+          {% if page_obj.has_previous %}
+            <a class="rounded-lg border border-slate-300 px-3 py-1 dark:border-slate-700" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&type={{ type_filter }}&account={{ account_filter }}&category={{ category_filter }}&sort={{ sort }}">Prev</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="rounded-lg border border-slate-300 px-3 py-1 dark:border-slate-700" href="?page={{ page_obj.next_page_number }}&q={{ q }}&type={{ type_filter }}&account={{ account_filter }}&category={{ category_filter }}&sort={{ sort }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
+        <i class="fa-solid fa-inbox text-2xl text-slate-400"></i>
+        <p class="mt-2 text-sm">No transactions yet.</p>
+      </div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{{ budget_guardrails|json_script:"budget-guardrails-data" }}
+<script>
+  (function () {
+    const startBtn = document.getElementById("qrStartBtn");
+    const stopBtn = document.getElementById("qrStopBtn");
+    const status = document.getElementById("qrStatus");
+    const video = document.getElementById("qrVideo");
+    const reader = document.getElementById("qrReader");
+    const payloadInput = document.getElementById("id_qrpay-qr_payload");
+    const summaryName = document.getElementById("qrSummaryName");
+    const summaryAccount = document.getElementById("qrSummaryAccount");
+    const summaryAvatar = document.getElementById("qrSummaryAvatar");
+    const summaryFallback = document.getElementById("qrSummaryFallback");
+    if (!startBtn || !stopBtn || !payloadInput || !video || !reader) return;
+
+    const detectorSupported = ("BarcodeDetector" in window);
+    const detector = detectorSupported ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+    let stream = null;
+    let running = false;
+    let rafId = null;
+
+    function setSummary(user, account, avatar) {
+      if (summaryName) summaryName.textContent = user || "No receiver scanned";
+      if (summaryAccount) summaryAccount.textContent = account || "Scan to preview receiver details";
+      if (summaryAvatar && summaryFallback) {
+        if (avatar) {
+          summaryAvatar.src = avatar;
+          summaryAvatar.classList.remove("hidden");
+          summaryFallback.classList.add("hidden");
+        } else {
+          summaryAvatar.classList.add("hidden");
+          summaryFallback.classList.remove("hidden");
+        }
+      }
+    }
+
+    function parseFinova(payload) {
+      try {
+        const url = new URL(payload);
+        if (url.protocol !== "finova:" || url.hostname !== "pay") return false;
+        const token = url.searchParams.get("token");
+        if (!token) return false;
+        const user = url.searchParams.get("user");
+        const account = url.searchParams.get("account");
+        const avatar = url.searchParams.get("avatar");
+        setSummary(user, account, avatar);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function stopScan() {
+      if (!running) return;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+      stream = null;
+      video.srcObject = null;
+      video.classList.add("hidden");
+      reader.classList.remove("hidden");
+      status.textContent = "Scanner stopped.";
+      running = false;
+    }
+
+    async function scanLoop() {
+      if (!running || !detector) return;
+      try {
+        const barcodes = await detector.detect(video);
+        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+          const decodedText = barcodes[0].rawValue;
+          payloadInput.value = decodedText;
+          if (parseFinova(decodedText)) {
+            status.textContent = "Finova payment QR detected successfully.";
+          } else {
+            status.textContent = "QR detected, but it is not a supported Finova payment QR.";
+          }
+          await stopScan();
+          return;
+        }
+      } catch (err) {}
+      rafId = requestAnimationFrame(scanLoop);
+    }
+
+    startBtn.addEventListener("click", async function () {
+      if (running) return;
+      if (!detectorSupported) {
+        status.textContent = "This browser does not support built-in QR scanning. Paste the Finova QR payload manually.";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
+        video.srcObject = stream;
+        await video.play();
+        video.classList.remove("hidden");
+        reader.classList.add("hidden");
+        status.textContent = "Scanning... point the camera at a Finova payment QR code.";
+        running = true;
+        scanLoop();
+      } catch (err) {
+        status.textContent = "Unable to access camera. Please allow camera permission.";
+      }
+    });
+
+    stopBtn.addEventListener("click", async function () {
+      await stopScan();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("autostart_scan") === "1") {
+      setTimeout(function () {
+        startBtn.click();
+      }, 250);
+    }
+
+    const txForm = document.querySelector('form[action="{% url "transaction_add" %}"]');
+    const amountInput = document.getElementById("id_amount");
+    const typeInput = document.getElementById("id_type");
+    const categoryInput = document.getElementById("id_category");
+    const confirmInput = document.getElementById("id_confirm_over_budget");
+    const budgetData = JSON.parse(document.getElementById("budget-guardrails-data").textContent || "{}");
+    if (txForm && amountInput && typeInput && categoryInput && confirmInput) {
+      txForm.addEventListener("submit", function (event) {
+        confirmInput.value = "";
+        if (typeInput.value !== "expense") return;
+        const budget = budgetData[String(categoryInput.value)];
+        const amount = Number(amountInput.value || 0);
+        if (!budget || !amount) return;
+        const projected = Number(budget.spent) + amount;
+        if (projected <= Number(budget.amount)) return;
+        const overBy = (projected - Number(budget.amount)).toFixed(2);
+        const confirmed = window.confirm(`${budget.category} budget limit crossed by $${overBy}. Continue with payment?`);
+        if (!confirmed) {
+          event.preventDefault();
+          return;
+        }
+        confirmInput.value = "on";
+      });
+    }
+  })();
+</script>
+{% endblock %}

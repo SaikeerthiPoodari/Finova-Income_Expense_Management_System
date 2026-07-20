@@ -1,0 +1,47 @@
+{% extends "finance/base.html" %}
+{% block title %}Categories | Finova Pro{% endblock %}
+{% block content %}
+<section class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Create Category</h3>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Save Category</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-2">
+    <h3 class="mb-4 text-lg font-semibold">Your Categories</h3>
+    {% if categories %}
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {% for category in categories %}
+          <div class="rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-slate-700 dark:bg-slate-900/40">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg {{ category.color }} text-white"><i class="fa-solid {{ category.icon }}"></i></span>
+              <div>
+                <p class="font-semibold">{{ category.name }}</p>
+                <p class="text-xs text-slate-500">{{ category.icon }}</p>
+              </div>
+            </div>
+            <form method="post" action="{% url 'category_edit' category.id %}" class="mt-4 grid grid-cols-1 gap-2">
+              {% csrf_token %}
+              <input type="text" name="name" value="{{ category.name }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" required />
+              <input type="text" name="icon" value="{{ category.icon }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" required />
+              <input type="text" name="color" value="{{ category.color }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" required />
+              <button class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium text-white dark:bg-slate-200 dark:text-slate-900">Update Category</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">No categories yet.</div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

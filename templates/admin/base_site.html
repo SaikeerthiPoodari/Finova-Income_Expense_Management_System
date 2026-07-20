@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/finova-admin.css' %}">
+{% endblock %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Finova Admin{% endblock %}
+
+{% block branding %}
+<div class="finova-brand">
+  <div class="finova-brand__mark">F</div>
+  <div>
+    <div class="finova-brand__eyebrow">Finova</div>
+    <h1 id="site-name"><a href="{% url 'admin:index' %}">Administration Console</a></h1>
+  </div>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<div class="finova-nav-meta">Secure operations workspace</div>
+{% endblock %}

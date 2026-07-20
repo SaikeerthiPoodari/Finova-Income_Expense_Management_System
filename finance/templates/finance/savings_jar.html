@@ -1,0 +1,117 @@
+{% extends "finance/base.html" %}
+{% block title %}Savings Jar | Finova Pro{% endblock %}
+{% block content %}
+<section class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-3">
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <div>
+        <h3 class="text-lg font-semibold">Savings Jars</h3>
+        <p class="text-sm text-slate-500">Create dedicated jars like Emergency Fund, Trip, or Laptop and automate transfers into them.</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {% for jar in jars %}
+        <div class="rounded-3xl border border-slate-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:to-slate-800">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200">
+                <i class="fa-solid fa-jar text-2xl"></i>
+              </div>
+              <div>
+                <h4 class="font-semibold">{{ jar.name }}</h4>
+                <p class="text-xs text-slate-500">{{ jar.progress_percent }}% funded</p>
+              </div>
+            </div>
+            <span class="rounded-full bg-white/80 px-2 py-1 text-xs text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">{{ jar.get_auto_transfer_frequency_display }}</span>
+          </div>
+          <p class="mt-4 text-3xl font-bold text-cyan-600">${{ jar.balance|floatformat:2 }}</p>
+          <div class="mt-3 h-2 rounded-full bg-white/80 dark:bg-slate-900/60">
+            <div class="h-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500" style="width: {{ jar.progress_percent }}%;"></div>
+          </div>
+          <div class="mt-3 space-y-1 text-xs text-slate-500">
+            <p>Goal: {% if jar.target_amount %}${{ jar.target_amount|floatformat:2 }}{% else %}Not set{% endif %}</p>
+            <p>Auto-transfer: {% if jar.auto_transfer_amount %}${{ jar.auto_transfer_amount|floatformat:2 }} {{ jar.get_auto_transfer_frequency_display|lower }}{% else %}Off{% endif %}</p>
+            <p>Funding account: {{ jar.source_account.name|default:"Not linked" }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Create Savings Jar</h3>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_jar" />
+      {% if jar_form.non_field_errors %}<p class="text-xs text-rose-500">{{ jar_form.non_field_errors|striptags }}</p>{% endif %}
+      {% for field in jar_form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Create Jar</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Add to Jar</h3>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="deposit" />
+      {% if deposit_form.non_field_errors %}<p class="text-xs text-rose-500">{{ deposit_form.non_field_errors|striptags }}</p>{% endif %}
+      {% for field in deposit_form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl border border-slate-900 px-4 py-2 text-slate-900 dark:border-slate-200 dark:text-slate-200">Add Amount</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Withdraw from Jar</h3>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="withdraw" />
+      {% if withdraw_form.non_field_errors %}<p class="text-xs text-rose-500">{{ withdraw_form.non_field_errors|striptags }}</p>{% endif %}
+      {% for field in withdraw_form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl border border-slate-900 px-4 py-2 text-slate-900 dark:border-slate-200 dark:text-slate-200">Withdraw Amount</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-1">
+    <h3 class="mb-4 text-lg font-semibold">Recent Jar Entries</h3>
+    {% if entries %}
+      <div class="space-y-2">
+        {% for entry in entries %}
+          <div class="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+            <div class="flex items-center justify-between">
+              <span>{{ entry.created_at|date:"M d, Y" }}</span>
+              <strong class="{% if entry.entry_type == 'deposit' %}text-emerald-600{% else %}text-rose-600{% endif %}">
+                {% if entry.entry_type == 'deposit' %}+{% else %}-{% endif %}${{ entry.amount|floatformat:2 }}
+              </strong>
+            </div>
+            <p class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">{{ entry.jar.name }}</p>
+            {% if entry.account %}<p class="mt-1 text-xs text-slate-500">{{ entry.get_entry_type_display }} via {{ entry.account.name }}</p>{% endif %}
+            {% if entry.note %}
+              <p class="mt-1 text-xs text-slate-500">{{ entry.note }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm dark:border-slate-700">No savings added yet.</div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

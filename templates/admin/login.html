@@ -1,0 +1,87 @@
+{% extends "admin/login.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'admin/finova-admin.css' %}">
+  <style>
+    @media (max-width: 1280px) {
+      body.login #container {
+        width: min(760px, calc(100vw - 24px)) !important;
+      }
+
+      body.login .finova-login-shell {
+        grid-template-columns: 1fr !important;
+        max-width: 760px !important;
+      }
+
+      body.login .finova-login-panel--hero,
+      body.login .finova-login-panel--form {
+        width: 100% !important;
+      }
+
+      body.login .finova-login-panel--hero h1 {
+        max-width: 12ch !important;
+        font-size: clamp(1.9rem, 6vw, 2.9rem) !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body.login #content {
+        padding: 14px !important;
+      }
+
+      body.login #container {
+        width: calc(100vw - 16px) !important;
+      }
+
+      body.login .finova-login-panel--hero,
+      body.login .finova-login-panel--form {
+        padding: 20px !important;
+      }
+
+      body.login .finova-login-panel--hero h1 {
+        max-width: 100% !important;
+        font-size: clamp(1.7rem, 10vw, 2.35rem) !important;
+        line-height: 1.05 !important;
+      }
+
+      body.login .finova-login-copy {
+        max-width: 100% !important;
+      }
+
+      body.login .finova-login-points li {
+        margin-bottom: 10px !important;
+        padding: 12px 14px !important;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="finova-login-shell">
+  <section class="finova-login-panel finova-login-panel--hero">
+    <p class="finova-kicker">Finova Admin</p>
+    <h1>Professional control for finance operations.</h1>
+    <p class="finova-login-copy">Review users, monitor transactions, manage loans, and keep the platform running from one secure back-office console.</p>
+    <ul class="finova-login-points">
+      <li>Clearer navigation for daily admin work</li>
+      <li>Polished visual hierarchy for dense datasets</li>
+      <li>Secure sign-in with the standard Django admin flow</li>
+    </ul>
+  </section>
+  <section class="finova-login-panel finova-login-panel--form">
+    <div class="finova-login-header">
+      <p class="finova-form-kicker">Secure sign in</p>
+      <h2>Admin access</h2>
+      <p>Use your authorized administrator credentials to enter the Finova operations workspace.</p>
+    </div>
+    {{ block.super }}
+  </section>
+</div>
+{% endblock %}

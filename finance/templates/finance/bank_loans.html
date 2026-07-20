@@ -1,0 +1,183 @@
+{% extends "finance/base.html" %}
+{% block title %}{{ bank_name }} Loans | Finova{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <article class="overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-800 px-8 py-8 text-white shadow-2xl shadow-slate-900/30">
+    <div class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <div>
+        <p class="text-xs uppercase tracking-[0.35em] text-cyan-200">Bank Loan Desk</p>
+        <h1 class="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{{ bank_name }} Loan Review Center</h1>
+        <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">
+          Review every incoming Finova loan application for your bank, inspect borrower details and disbursement targets,
+          then approve or reject each request with a clear audit trail.
+        </p>
+      </div>
+      <div class="rounded-[1.75rem] border border-white/15 bg-white/10 p-5 backdrop-blur">
+        <p class="text-xs uppercase tracking-[0.24em] text-cyan-100">Queue summary</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p class="text-sm text-slate-200">Pending review</p>
+            <p class="mt-2 text-3xl font-bold">{{ pending_rows|length }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-200">Processed recently</p>
+            <p class="mt-2 text-3xl font-bold">{{ decided_rows|length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold">Pending Applications</h2>
+          <p class="text-sm text-slate-500">New customer requests awaiting {{ bank_name }} review.</p>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-4">
+        {% for row in pending_rows %}
+          <section class="rounded-[1.5rem] border border-slate-200 bg-white/75 p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900/50">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p class="text-lg font-semibold">{{ row.loan.name }}</p>
+                <p class="text-sm text-slate-500">{{ row.borrower_name }} | {{ row.user.username }}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-100">{{ row.loan.get_status_display }}</span>
+                <span class="rounded-full {% if row.loan.eligibility_status == 'eligible' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-100{% else %}bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-100{% endif %} px-3 py-1 text-xs font-semibold">
+                  {{ row.eligibility_badge }}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-4 lg:grid-cols-2">
+              <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Borrower details</h3>
+                <dl class="mt-4 space-y-3 text-sm">
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Name</dt><dd class="font-medium">{{ row.borrower_name }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Username</dt><dd class="font-medium">{{ row.user.username }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Email</dt><dd class="font-medium">{{ row.contact_email }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Transfer handle</dt><dd class="font-medium">{{ row.transfer_handle }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">QR display</dt><dd class="font-medium">{{ row.qr_display_name }}</dd></div>
+                </dl>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Loan request</h3>
+                <dl class="mt-4 space-y-3 text-sm">
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Loan type</dt><dd class="font-medium">{{ row.loan.loan_type.name|default:"-" }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Requested amount</dt><dd class="font-medium">${{ row.loan.amount|floatformat:2 }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Tenure</dt><dd class="font-medium">{{ row.loan.term_months }} months</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Rate</dt><dd class="font-medium">{{ row.loan.annual_rate|floatformat:2 }}%</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Risk score</dt><dd class="font-medium">{{ row.loan.risk_score }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Autopay requested</dt><dd class="font-medium">{% if row.loan.auto_pay_enabled %}Yes{% else %}No{% endif %}</dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-4 lg:grid-cols-2">
+              <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Disbursement target</h3>
+                <dl class="mt-4 space-y-3 text-sm">
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Bank</dt><dd class="font-medium">{{ row.requested_bank_name|default:"-" }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Destination</dt><dd class="font-medium">{{ row.disbursement_target }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Account number</dt><dd class="font-medium">{{ row.loan.disbursement_account_number|default:"-" }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">IFSC</dt><dd class="font-medium">{{ row.loan.disbursement_ifsc_code|default:"-" }}</dd></div>
+                  <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Created</dt><dd class="font-medium">{{ row.loan.created_at|date:"M d, Y H:i" }}</dd></div>
+                </dl>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Submitted borrower inputs</h3>
+                <div class="mt-4 space-y-3 text-sm">
+                  {% for item in row.user_input_rows %}
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-slate-500">{{ item.label }}</span>
+                      <span class="font-medium">{{ item.value }}</span>
+                    </div>
+                  {% empty %}
+                    <p class="text-slate-500">No additional borrower details were submitted.</p>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-slate-200 px-4 py-4 text-sm dark:border-slate-700">
+              <p class="font-semibold text-slate-900 dark:text-slate-100">Decision notes</p>
+              <p class="mt-2 text-slate-600 dark:text-slate-300">{{ row.loan.decision_notes|default:"No system note available." }}</p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve_loan">
+                <input type="hidden" name="loan_id" value="{{ row.loan.id }}">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+                  <i class="fa-solid fa-check"></i>
+                  <span>Approve Loan</span>
+                </button>
+              </form>
+
+              <form method="post" class="flex flex-1 min-w-[260px] flex-wrap gap-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reject_loan">
+                <input type="hidden" name="loan_id" value="{{ row.loan.id }}">
+                <input type="text" name="reason" placeholder="Reason for rejection" class="min-w-[220px] flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700">
+                  <i class="fa-solid fa-xmark"></i>
+                  <span>Reject Loan</span>
+                </button>
+              </form>
+            </div>
+          </section>
+        {% empty %}
+          <div class="rounded-[1.5rem] border border-dashed border-slate-300 px-6 py-12 text-center text-sm text-slate-500 dark:border-slate-700">
+            No pending loan applications are waiting for {{ bank_name }} right now.
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <div>
+        <h2 class="text-xl font-semibold">Recent Decisions</h2>
+        <p class="text-sm text-slate-500">Recently approved or rejected requests handled by {{ bank_name }}.</p>
+      </div>
+
+      <div class="mt-5 space-y-3">
+        {% for row in decided_rows %}
+          <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="font-semibold">{{ row.loan.name }}</p>
+                <p class="text-xs text-slate-500">{{ row.borrower_name }} | {{ row.user.username }}</p>
+              </div>
+              <span class="rounded-full {% if row.loan.status == 'active' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-100{% elif row.loan.status == 'rejected' %}bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-100{% else %}bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-100{% endif %} px-3 py-1 text-xs font-semibold">
+                {{ row.loan.get_status_display }}
+              </span>
+            </div>
+            <div class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <p class="text-slate-500">Amount</p>
+                <p class="mt-1 font-semibold">${{ row.loan.amount|floatformat:2 }}</p>
+              </div>
+              <div>
+                <p class="text-slate-500">Decision note</p>
+                <p class="mt-1 font-semibold">{{ row.loan.decision_notes|default:"-" }}</p>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700">
+            No bank loan decisions have been recorded yet.
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+</section>
+{% endblock %}

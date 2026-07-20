@@ -1,0 +1,139 @@
+{% extends "finance/base.html" %}
+{% block title %}{{ bank_name }} Profile | Finova{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <article class="overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-cyan-950 to-sky-700 px-8 py-8 text-white shadow-2xl shadow-slate-900/30">
+    <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <div>
+        <p class="text-xs uppercase tracking-[0.35em] text-cyan-200">Bank Identity</p>
+        <h1 class="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{{ bank_name }} Profile Center</h1>
+        <p class="mt-4 max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">
+          Manage the bank identity used inside Finova and review the institution’s current operating footprint from one place.
+        </p>
+      </div>
+      <div class="rounded-[1.75rem] border border-white/15 bg-white/10 p-5 backdrop-blur">
+        <p class="text-xs uppercase tracking-[0.24em] text-cyan-100">Workspace summary</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p class="text-sm text-slate-200">Customers</p>
+            <p class="mt-2 text-3xl font-bold">{{ bank_profile_summary.customers }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-200">Pending loans</p>
+            <p class="mt-2 text-3xl font-bold">{{ bank_profile_summary.pending_loans }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-200">Active loans</p>
+            <p class="mt-2 text-3xl font-bold">{{ bank_profile_summary.active_loans }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-200">Managed balance</p>
+            <p class="mt-2 text-xl font-bold">${{ bank_profile_summary.managed_balance|floatformat:2 }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="grid grid-cols-1 gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h2 class="text-xl font-semibold">Bank Profile Settings</h2>
+      <p class="mt-1 text-sm text-slate-500">Update the identity details used by this bank workspace.</p>
+      <form method="post" enctype="multipart/form-data" class="mt-5 space-y-4">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {% for field in user_form %}
+            <div>
+              <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        {% for field in profile_form %}
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-200 dark:text-slate-900">Save Bank Profile</button>
+      </form>
+    </article>
+
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h2 class="text-xl font-semibold">Bank Operations Snapshot</h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Linked accounts</p>
+          <p class="mt-2 text-2xl font-bold">{{ bank_profile_summary.linked_accounts }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 px-4 py-4 dark:border-slate-700">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Autopay loans</p>
+          <p class="mt-2 text-2xl font-bold">{{ bank_profile_summary.autopay_loans }}</p>
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+        <p class="font-semibold">Recent bank-linked accounts</p>
+        <div class="mt-3 space-y-3">
+          {% for account in recent_customer_accounts %}
+            <div class="rounded-xl bg-slate-50 px-3 py-3 text-sm dark:bg-slate-900">
+              <p class="font-medium">{{ account.name }}</p>
+              <p class="text-xs text-slate-500">{{ account.user.username }} | {{ account.get_type_display }}</p>
+            </div>
+          {% empty %}
+            <p class="text-sm text-slate-500">No bank-linked accounts yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+        <p class="font-semibold">Pending loan review queue</p>
+        <div class="mt-3 space-y-3">
+          {% for loan in pending_bank_loans %}
+            <div class="rounded-xl bg-slate-50 px-3 py-3 text-sm dark:bg-slate-900">
+              <p class="font-medium">{{ loan.name }}</p>
+              <p class="text-xs text-slate-500">{{ loan.user.username }} | ${{ loan.amount|floatformat:2 }}</p>
+            </div>
+          {% empty %}
+            <p class="text-sm text-slate-500">No pending bank loans right now.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h2 class="text-xl font-semibold">Identity Preview</h2>
+      <div class="mt-4 rounded-2xl bg-slate-50 p-4 text-sm dark:bg-slate-900">
+        {% if profile.avatar %}
+          <img src="{{ profile.avatar.url }}" alt="bank avatar" class="h-20 w-20 rounded-full object-cover">
+        {% else %}
+          <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-200 text-2xl font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            {{ bank_name|slice:":1" }}
+          </div>
+        {% endif %}
+        <p class="mt-4 font-semibold">{{ bank_name }}</p>
+        <p class="text-xs text-slate-500">{{ request.user.username }} | {{ request.user.email|default:"-" }}</p>
+      </div>
+    </article>
+
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h2 class="text-xl font-semibold">Recent Alerts</h2>
+      <div class="mt-4 space-y-3">
+        {% for item in recent_notifications %}
+          <div class="rounded-xl bg-slate-50 px-3 py-3 text-sm dark:bg-slate-900">
+            <p class="font-medium">{{ item.title }}</p>
+            <p class="text-xs text-slate-500">{{ item.message }}</p>
+          </div>
+        {% empty %}
+          <p class="text-sm text-slate-500">No alerts yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+</section>
+{% endblock %}

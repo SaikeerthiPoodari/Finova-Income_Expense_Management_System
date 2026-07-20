@@ -1,0 +1,9 @@
+{% if items %}
+  <ul class="finova-stat-list">
+    {% for item in items %}
+      <li><span>{{ item.label }}</span><strong>{{ item.total }}</strong></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="finova-empty">No loans in the pipeline yet.</p>
+{% endif %}

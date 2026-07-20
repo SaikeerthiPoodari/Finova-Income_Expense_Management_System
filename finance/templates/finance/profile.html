@@ -1,0 +1,75 @@
+{% extends "finance/base.html" %}
+{% block title %}Profile | Finova Pro{% endblock %}
+{% block content %}
+<section class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-2">
+    <h3 class="mb-4 text-lg font-semibold">Profile Settings</h3>
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {% for field in user_form %}
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% for field in profile_form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Update Profile</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Identity & Security</h3>
+    <a href="{% url 'password_change' %}" class="inline-flex rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Change Password</a>
+    <div class="mt-6 rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-900">
+      {% if profile.avatar %}
+        <p class="mb-2">Avatar uploaded</p>
+        <img src="{{ profile.avatar.url }}" alt="avatar" class="h-20 w-20 rounded-full object-cover">
+      {% else %}
+        <p>No avatar uploaded yet.</p>
+      {% endif %}
+    </div>
+    {% if profile_qr_account %}
+      <div class="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+        <p class="font-semibold">QR identity preview</p>
+        <p class="mt-1 text-sm text-slate-500">{{ profile.qr_display_name|default:request.user.get_full_name|default:request.user.username }} • {{ profile_qr_account.name }}</p>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ profile_qr_payload|urlencode }}" alt="Profile QR" class="mx-auto mt-3 h-44 w-44 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700">
+      </div>
+    {% endif %}
+    <div class="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+      <p class="font-semibold">Saved beneficiaries</p>
+      <div class="mt-2 space-y-2">
+        {% for item in saved_beneficiaries %}
+          <div class="rounded-lg bg-slate-50 px-3 py-2 text-sm dark:bg-slate-900">
+            <p class="font-medium">{{ item.nickname|default:item.account.user.username }}</p>
+            <p class="text-xs text-slate-500">{{ item.account.name }}</p>
+          </div>
+        {% empty %}
+          <p class="text-sm text-slate-500">No beneficiaries saved yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+      <p class="font-semibold">Recent alerts</p>
+      <div class="mt-2 space-y-2">
+        {% for item in recent_notifications %}
+          <div class="rounded-lg bg-slate-50 px-3 py-2 text-sm dark:bg-slate-900">
+            <p class="font-medium">{{ item.title }}</p>
+            <p class="text-xs text-slate-500">{{ item.message }}</p>
+          </div>
+        {% empty %}
+          <p class="text-sm text-slate-500">No alerts yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

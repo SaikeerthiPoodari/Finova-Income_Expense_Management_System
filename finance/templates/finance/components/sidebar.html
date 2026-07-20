@@ -1,0 +1,42 @@
+<aside class="glass-panel flex h-full flex-col p-4">
+  <div class="mb-6 flex items-center gap-3 px-3 py-2">
+    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-lg">
+      <i class="fa-solid {% if is_bank_user %}fa-building-columns{% else %}fa-layer-group{% endif %}"></i>
+    </div>
+    <div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">{% if is_bank_user %}Bank Workspace{% else %}Premium Finance{% endif %}</p>
+      <h1 class="text-lg font-semibold">{% if is_bank_user %}{{ bank_display_name }}{% else %}Finova Pro{% endif %}</h1>
+    </div>
+  </div>
+
+  <nav class="flex-1 space-y-1 overflow-y-auto">
+    {% if is_bank_user %}
+    <a href="{% url 'dashboard' %}" class="menu-item {% if active_page == 'dashboard' %}menu-item-active{% endif %}"><i class="fa-solid fa-building-shield"></i><span>Bank Dashboard</span></a>
+    <a href="{% url 'bank_users' %}" class="menu-item {% if active_page == 'customers' %}menu-item-active{% endif %}"><i class="fa-solid fa-users"></i><span>Customers</span></a>
+    <a href="{% url 'bank_loans' %}" class="menu-item {% if active_page == 'loans' %}menu-item-active{% endif %}"><i class="fa-solid fa-money-check-dollar"></i><span>Bank Loans</span></a>
+    <a href="{% url 'notifications' %}" class="menu-item {% if active_page == 'notifications' %}menu-item-active{% endif %}"><i class="fa-solid fa-bell"></i><span>Alerts</span></a>
+    <a href="{% url 'profile' %}" class="menu-item {% if active_page == 'profile' %}menu-item-active{% endif %}"><i class="fa-solid fa-user"></i><span>Bank Profile</span></a>
+    <a href="{% url 'settings' %}" class="menu-item {% if active_page == 'settings' %}menu-item-active{% endif %}"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+    {% else %}
+    <a href="{% url 'dashboard' %}" class="menu-item {% if active_page == 'dashboard' %}menu-item-active{% endif %}"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a>
+    <a href="{% url 'transactions' %}" class="menu-item {% if active_page == 'transactions' %}menu-item-active{% endif %}"><i class="fa-solid fa-receipt"></i><span>Transactions</span></a>
+    <a href="{% url 'accounts' %}" class="menu-item {% if active_page == 'accounts' %}menu-item-active{% endif %}"><i class="fa-solid fa-building-columns"></i><span>Accounts</span></a>
+    <a href="{% url 'my_cards' %}" class="menu-item {% if active_page == 'my_cards' %}menu-item-active{% endif %}"><i class="fa-solid fa-credit-card"></i><span>My Cards</span></a>
+    <a href="{% url 'categories' %}" class="menu-item {% if active_page == 'categories' %}menu-item-active{% endif %}"><i class="fa-solid fa-tags"></i><span>Categories</span></a>
+    <a href="{% url 'budgets' %}" class="menu-item {% if active_page == 'budgets' %}menu-item-active{% endif %}"><i class="fa-solid fa-wallet"></i><span>Budget & Goals</span></a>
+    <a href="{% url 'savings_jar' %}" class="menu-item {% if active_page == 'savings_jar' %}menu-item-active{% endif %}"><i class="fa-solid fa-jar"></i><span>Savings Jar</span></a>
+    <a href="{% url 'loans' %}" class="menu-item {% if active_page == 'loans' %}menu-item-active{% endif %}"><i class="fa-solid fa-money-check-dollar"></i><span>Loans</span></a>
+    <a href="{% url 'autopays' %}" class="menu-item {% if active_page == 'autopays' %}menu-item-active{% endif %}"><i class="fa-solid fa-repeat"></i><span>Autopays</span></a>
+    <a href="{% url 'reports' %}" class="menu-item {% if active_page == 'reports' %}menu-item-active{% endif %}"><i class="fa-solid fa-chart-pie"></i><span>Reports</span></a>
+    <a href="{% url 'notifications' %}" class="menu-item {% if active_page == 'notifications' %}menu-item-active{% endif %}"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+    <a href="{% url 'profile' %}" class="menu-item {% if active_page == 'profile' %}menu-item-active{% endif %}"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+    <a href="{% url 'settings' %}" class="menu-item {% if active_page == 'settings' %}menu-item-active{% endif %}"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+    {% endif %}
+  </nav>
+
+  <div class="mt-auto border-t border-slate-200 bg-white/85 pt-4 backdrop-blur dark:border-slate-700 dark:bg-slate-950/70">
+    <a href="{% url 'app_logout' %}" class="menu-item flex w-full items-center justify-start text-rose-600 dark:text-rose-300">
+      <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+    </a>
+  </div>
+</aside>

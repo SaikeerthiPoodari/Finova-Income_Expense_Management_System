@@ -1,0 +1,102 @@
+/* Global responsive refinements */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.main .card,
+.main .loan-form-card,
+.main .loan-result-card {
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .cards-section {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card-wrapper {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: 14px;
+  }
+
+  .grid-top,
+  .grid-bottom,
+  .loan-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .card,
+  .loan-form-card,
+  .loan-result-card {
+    padding: 14px;
+  }
+
+  .add-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .add-form input,
+  .add-form select,
+  .add-form button,
+  .add-form textarea {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .det-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .det-right {
+    text-align: left;
+  }
+}
+
+@media (max-width: 540px) {
+  .header h1 {
+    font-size: 18px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .card .card-value,
+  .cb-amount {
+    font-size: 22px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .det-table {
+    min-width: 560px;
+  }
+
+  .sidebar-bottom .user-email {
+    word-break: break-word;
+  }
+}

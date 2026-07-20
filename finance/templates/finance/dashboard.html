@@ -1,0 +1,192 @@
+{% extends "finance/base.html" %}
+{% block title %}Dashboard | Finova Pro{% endblock %}
+
+{% block content %}
+<section class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+  <article class="premium-card from-cyan-500 to-blue-600 text-white">
+    <p class="text-sm opacity-80">Total Balance</p>
+    <p class="mt-3 text-3xl font-bold">${{ total_balance|floatformat:2 }}</p>
+    <div class="mt-5 text-sm opacity-80"><i class="fa-solid fa-building-columns"></i> Net across all accounts</div>
+  </article>
+  <article class="premium-card from-emerald-500 to-teal-600 text-white">
+    <p class="text-sm opacity-80">Total Income</p>
+    <p class="mt-3 text-3xl font-bold">${{ total_income|floatformat:2 }}</p>
+    <div class="mt-5 text-sm opacity-80"><i class="fa-solid fa-arrow-up-right-dots"></i> Cumulative inflow</div>
+  </article>
+  <article class="premium-card from-rose-500 to-orange-500 text-white">
+    <p class="text-sm opacity-80">Total Expense</p>
+    <p class="mt-3 text-3xl font-bold">${{ total_expense|floatformat:2 }}</p>
+    <div class="mt-5 text-sm opacity-80"><i class="fa-solid fa-arrow-down-short-wide"></i> Cumulative outflow</div>
+  </article>
+  <article class="premium-card from-violet-500 to-indigo-600 text-white">
+    <p class="text-sm opacity-80">Total Savings</p>
+    <p class="mt-3 text-3xl font-bold">${{ total_savings|floatformat:2 }}</p>
+    <div class="mt-5 text-sm opacity-80"><i class="fa-solid fa-piggy-bank"></i> Income minus expense</div>
+  </article>
+</section>
+
+<section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="text-base font-semibold">Monthly Budget Progress</h3>
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">${{ monthly_budget_spent|floatformat:2 }} used of ${{ monthly_budget_amount|floatformat:2 }}</p>
+    <div class="mt-4 h-3 rounded-full bg-slate-200 dark:bg-slate-700">
+      <div class="h-3 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600" style="width: {{ monthly_budget_progress }}%;"></div>
+    </div>
+    <p class="mt-2 text-sm font-medium">{{ monthly_budget_progress }}% used</p>
+  </article>
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="text-base font-semibold">Highest Expense Category</h3>
+    <p class="mt-4 text-2xl font-bold">{{ highest_expense_category }}</p>
+  </article>
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="text-base font-semibold">Average Daily Expense</h3>
+    <p class="mt-4 text-2xl font-bold">${{ avg_daily_expense|floatformat:2 }}</p>
+  </article>
+</section>
+
+<section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-1">
+    <h3 class="text-base font-semibold">AI Financial Coach</h3>
+    <div class="mt-4 space-y-3">
+      {% for card in coach_cards %}
+        <div class="rounded-xl border px-4 py-4 {% if card.tone == 'warning' %}border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/20{% elif card.tone == 'positive' %}border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/20{% else %}border-cyan-300 bg-cyan-50 dark:border-cyan-700 dark:bg-cyan-950/20{% endif %}">
+          <p class="font-semibold">{{ card.title }}</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ card.summary }}</p>
+          <p class="mt-2 text-xs uppercase tracking-wide text-slate-500">Next move</p>
+          <p class="text-sm">{{ card.action }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-2">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-base font-semibold">Cashflow Timeline</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400">A forward-looking calendar of expected income, loans, transfers, and savings rules.</p>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center text-sm">
+        <div class="rounded-xl bg-emerald-50 px-3 py-2 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-300">
+          <p class="text-xs uppercase">Inflow</p>
+          <p class="font-semibold">${{ cashflow_summary.inflow|floatformat:2 }}</p>
+        </div>
+        <div class="rounded-xl bg-rose-50 px-3 py-2 text-rose-700 dark:bg-rose-950/20 dark:text-rose-300">
+          <p class="text-xs uppercase">Outflow</p>
+          <p class="font-semibold">${{ cashflow_summary.outflow|floatformat:2 }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+          <p class="text-xs uppercase">Active Loans</p>
+          <p class="font-semibold">{{ cashflow_summary.active_loans }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="h-64"><canvas id="cashflowTimelineChart"></canvas></div>
+    <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 dark:bg-slate-900">
+          <tr>
+            <th class="px-4 py-3 text-left">Date</th>
+            <th class="px-4 py-3 text-left">Event</th>
+            <th class="px-4 py-3 text-left">Source</th>
+            <th class="px-4 py-3 text-right">Amount</th>
+            <th class="px-4 py-3 text-right">Running Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cashflow_timeline %}
+            <tr class="border-t border-slate-100 dark:border-slate-800">
+              <td class="px-4 py-3">{{ item.date|date:"M d, Y" }}</td>
+              <td class="px-4 py-3">
+                <p class="font-medium">{{ item.title }}</p>
+                <p class="text-xs text-slate-500">{{ item.detail }}</p>
+              </td>
+              <td class="px-4 py-3">{{ item.account_name }}</td>
+              <td class="px-4 py-3 text-right {% if item.delta >= 0 %}text-emerald-600{% else %}text-rose-600{% endif %}">
+                {% if item.delta >= 0 %}+{% else %}-{% endif %}${{ item.amount|floatformat:2 }}
+              </td>
+              <td class="px-4 py-3 text-right {% if item.running_net >= 0 %}text-cyan-600{% else %}text-rose-600{% endif %}">
+                ${{ item.running_net|floatformat:2 }}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No future cashflow events detected yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+  <article class="glass-card rounded-2xl p-6 shadow-lg"><h3 class="mb-4 text-base font-semibold">Expense Category Pie</h3><div class="h-80"><canvas id="expensePieChart"></canvas></div></article>
+  <article class="glass-card rounded-2xl p-6 shadow-lg"><h3 class="mb-4 text-base font-semibold">Monthly Expense Bar</h3><div class="h-80"><canvas id="monthlyExpenseBarChart"></canvas></div></article>
+  <article class="glass-card rounded-2xl p-6 shadow-lg"><h3 class="mb-4 text-base font-semibold">Income vs Expense Line</h3><div class="h-80"><canvas id="incomeExpenseLineChart"></canvas></div></article>
+  <article class="glass-card rounded-2xl p-6 shadow-lg"><h3 class="mb-4 text-base font-semibold">Weekly Spending Trend</h3><div class="h-80"><canvas id="weeklyTrendChart"></canvas></div></article>
+</section>
+
+<section class="mt-6 glass-card rounded-2xl p-6 shadow-lg">
+  <h3 class="mb-3 text-base font-semibold">Financial Insights</h3>
+  <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+    {% for insight in insights %}
+      <li class="rounded-xl bg-white/70 px-4 py-3 dark:bg-slate-900/40"><i class="fa-solid fa-lightbulb text-amber-500"></i> {{ insight }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{{ expense_chart|json_script:"expense-chart-data" }}
+{{ monthly_expense_chart|json_script:"monthly-expense-chart-data" }}
+{{ income_expense_chart|json_script:"income-expense-chart-data" }}
+{{ weekly_spending_chart|json_script:"weekly-spending-chart-data" }}
+{{ cashflow_timeline_chart|json_script:"cashflow-timeline-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const expenseChart = JSON.parse(document.getElementById("expense-chart-data").textContent);
+  const monthlyExpenseChart = JSON.parse(document.getElementById("monthly-expense-chart-data").textContent);
+  const incomeExpenseChart = JSON.parse(document.getElementById("income-expense-chart-data").textContent);
+  const weeklySpendingChart = JSON.parse(document.getElementById("weekly-spending-chart-data").textContent);
+  const cashflowTimelineChart = JSON.parse(document.getElementById("cashflow-timeline-chart-data").textContent);
+
+  new Chart(document.getElementById("expensePieChart"), {
+    type: "pie",
+    data: {
+      labels: expenseChart.labels,
+      datasets: [{ data: expenseChart.data, backgroundColor: ["#06b6d4", "#3b82f6", "#a855f7", "#f43f5e", "#f97316", "#10b981", "#eab308", "#6366f1"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("monthlyExpenseBarChart"), {
+    type: "bar",
+    data: { labels: monthlyExpenseChart.labels, datasets: [{ label: "Expense", data: monthlyExpenseChart.data, backgroundColor: "#0ea5e9", borderRadius: 10 }] },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("incomeExpenseLineChart"), {
+    type: "line",
+    data: {
+      labels: incomeExpenseChart.labels,
+      datasets: [
+        { label: "Income", data: incomeExpenseChart.income, borderColor: "#10b981", backgroundColor: "#10b98122", tension: 0.35, fill: true },
+        { label: "Expense", data: incomeExpenseChart.expense, borderColor: "#f43f5e", backgroundColor: "#f43f5e22", tension: 0.35, fill: true }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("weeklyTrendChart"), {
+    type: "line",
+    data: { labels: weeklySpendingChart.labels, datasets: [{ label: "Weekly Spend", data: weeklySpendingChart.data, borderColor: "#6366f1", backgroundColor: "#6366f122", fill: true, tension: 0.4 }] },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("cashflowTimelineChart"), {
+    type: "line",
+    data: {
+      labels: cashflowTimelineChart.labels,
+      datasets: [{ label: "Projected Net Cashflow", data: cashflowTimelineChart.values, borderColor: "#0ea5e9", backgroundColor: "#0ea5e922", tension: 0.3, fill: true }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+</script>
+{% endblock %}

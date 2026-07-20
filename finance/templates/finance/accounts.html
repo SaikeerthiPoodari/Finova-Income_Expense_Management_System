@@ -1,0 +1,83 @@
+﻿{% extends "finance/base.html" %}
+{% block title %}Accounts | Finova Pro{% endblock %}
+{% block content %}
+<section class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Add Account</h3>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="text-xs text-rose-500">{{ form.non_field_errors|striptags }}</p>{% endif %}
+      {% for field in form %}
+        {% if field.name == "bank_name" %}
+          <div data-bank-picker data-input-id="{{ field.id_for_label }}">
+            <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+            {{ field }}
+            <div data-bank-list class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
+              {% for bank in indian_bank_options %}
+                <button type="button" data-bank-option data-bank-value="{{ bank.name }}" data-bank-search="{{ bank.search_text }}" class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <img src="{{ bank.logo_url }}" alt="{{ bank.name }}" class="h-5 w-5 rounded-sm" />
+                  <span>{{ bank.name }}</span>
+                </button>
+              {% endfor %}
+              <p data-bank-empty class="hidden rounded-lg px-2 py-1 text-xs text-slate-500 dark:text-slate-400">No matching bank found.</p>
+            </div>
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+        {% else %}
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-xs text-rose-500">{{ field.errors|striptags }}</p>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 font-semibold text-white">Create Account</button>
+    </form>
+    <p class="mt-3 text-xs text-slate-500">For bank/UPI/card accounts, add phone number to receive notifications.</p>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-2">
+    <h3 class="mb-4 text-lg font-semibold">Your Accounts</h3>
+    {% if accounts %}
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {% for account in accounts %}
+          <div class="rounded-xl border border-slate-200 bg-white/60 p-4 dark:border-slate-700 dark:bg-slate-900/40">
+            <p class="text-sm text-slate-500 dark:text-slate-400">{{ account.get_type_display }}</p>
+            <h4 class="text-base font-semibold">{{ account.name }}</h4>
+            <p class="mt-2 text-xl font-bold tracking-widest">{% if account.is_balance_unlocked %}${{ account.balance|floatformat:2 }}{% else %}******{% endif %}</p>
+            {% if account.bank_name %}
+              <p class="mt-1 flex items-center gap-2 text-xs text-slate-500">
+                {% if account.bank_logo_url %}<img src="{{ account.bank_logo_url }}" alt="{{ account.bank_name }}" class="h-4 w-4 rounded-sm" />{% endif %}
+                <span>Bank: {{ account.bank_name }}</span>
+              </p>
+            {% endif %}
+            {% if account.account_number %}<p class="text-xs text-slate-500">A/C: {{ account.account_number }}</p>{% endif %}
+            {% if account.phone_number %}<p class="text-xs text-slate-500">Phone: {{ account.phone_number }}</p>{% endif %}
+            <a href="{% url 'account_detail' account.id %}" class="mt-3 inline-block rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium dark:border-slate-700">Open Account</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">No accounts yet.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="mt-6">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Transfer Between Accounts</h3>
+    <form method="post" action="{% url 'accounts_transfer' %}" class="grid grid-cols-1 gap-3 md:grid-cols-4">
+      {% csrf_token %}
+      {% for field in transfer_form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+        </div>
+      {% endfor %}
+      <div class="md:col-span-4">
+        <button class="rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Transfer</button>
+      </div>
+    </form>
+  </article>
+</section>
+{% endblock %}

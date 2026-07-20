@@ -1,0 +1,13 @@
+<div id="toastContainer" class="fixed right-4 top-4 z-50 space-y-2">
+  {% for message in messages %}
+    <div class="toast-item rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-800">
+      <div class="flex items-start gap-3">
+        <i class="mt-0.5 fa-solid {% if message.tags == 'error' %}fa-circle-exclamation text-rose-500{% elif message.tags == 'warning' %}fa-triangle-exclamation text-amber-500{% else %}fa-circle-check text-emerald-500{% endif %}"></i>
+        <p class="flex-1">{{ message }}</p>
+        <button class="text-slate-400 transition hover:text-slate-700 dark:hover:text-slate-200" data-toast-close>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+  {% endfor %}
+</div>

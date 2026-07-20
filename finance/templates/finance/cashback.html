@@ -1,0 +1,62 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Cashback - Income Expense{% endblock %}
+{% block page_title %}Cashback{% endblock %}
+{% block subtitle %}Track and redeem your cashback earnings{% endblock %}
+
+{% block content %}
+<div class="loan-grid">
+  <div class="card loan-result-card">
+    <div class="result-header">
+      <h3 style="margin:0">Available balance</h3>
+      <span class="result-badge green">Active</span>
+    </div>
+    <div style="text-align:center;margin:24px 0">
+      <div class="result-label">Ready to withdraw</div>
+      <div class="result-value" style="font-size:40px;color:var(--green)">{{ cashback_available_fmt }}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:12px">
+      <span>Earned: {{ cashback_earned_fmt }}</span>
+      <span>Redeemed: {{ cashback_redeemed_fmt }}</span>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="redeem">
+      <button class="btn primary" type="submit" style="width:100%" {% if cashback_available <= 0 %}disabled{% endif %}>Redeem balance</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Partners</h2>
+    <ul class="tx-list">
+      <li class="tx-item"><div class="tx-left"><strong>Amazon</strong></div><span class="badge">Up to 5%</span></li>
+      <li class="tx-item"><div class="tx-left"><strong>Nike Store</strong></div><span class="badge">Up to 8%</span></li>
+      <li class="tx-item"><div class="tx-left"><strong>Shell Gas Station</strong></div><span class="badge">$0.10/L</span></li>
+      <li class="tx-item"><div class="tx-left"><strong>Starbucks</strong></div><span class="badge">Up to 10%</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" style="margin-top:24px">
+  <h2 style="margin-top:0">Earnings history</h2>
+  <div class="det-list">
+    {% for row in history %}
+    <div class="det-item">
+      <div class="det-left">
+        <div class="det-date">{{ row.date|date:"d/m/Y" }}</div>
+        <div class="det-time">{{ row.date|date:"H:i" }}</div>
+      </div>
+      <div class="det-mid">
+        <div class="det-category">{{ row.description }}</div>
+        <div class="det-desc">Cashback earned</div>
+      </div>
+      <div class="det-right">
+        <div class="det-amount green">+ ${{ row.cashback }}</div>
+      </div>
+    </div>
+    {% empty %}
+    <p style="color:var(--muted)">No cashback earned yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

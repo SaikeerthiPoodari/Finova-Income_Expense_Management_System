@@ -1,0 +1,15 @@
+<section class="finova-metric-grid">
+  {% for metric in metrics %}
+    <article class="finova-metric finova-metric--{{ metric.tone }}">
+      <p>{{ metric.label }}</p>
+      <h2>
+        {% if metric.currency %}
+          ₹{{ metric.value|floatformat:2 }}
+        {% else %}
+          {{ metric.value }}
+        {% endif %}
+      </h2>
+      <span>{{ metric.helper }}</span>
+    </article>
+  {% endfor %}
+</section>

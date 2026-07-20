@@ -1,0 +1,675 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Loans - Income Expense{% endblock %}
+{% block page_title %}Loans{% endblock %}
+{% block subtitle %}Explore loan options, compare EMIs, and confirm before you borrow{% endblock %}
+
+{% block content %}
+<style>
+  .loan-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #38bdf8 100%);
+    border-radius: 24px;
+    color: #f8fafc;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  }
+  .loan-hero-grid,
+  .loan-type-grid,
+  .loan-summary-grid,
+  .loan-result-grid,
+  .loan-detail-grid,
+  .loan-confirm-grid {
+    display: grid;
+    gap: 14px;
+  }
+  .loan-hero-grid,
+  .loan-summary-grid,
+  .loan-result-grid,
+  .loan-detail-grid,
+  .loan-confirm-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .loan-hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 8px 14px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .loan-hero p {
+    max-width: 720px;
+    margin: 12px 0 22px;
+    color: rgba(248, 250, 252, 0.86);
+  }
+  .loan-hero-stat {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .loan-hero-stat-label,
+  .loan-meta-label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .loan-hero-stat-value {
+    margin-top: 6px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .loan-page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .loan-section-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+  }
+  .loan-section-copy {
+    margin: 0 0 16px;
+    color: var(--muted);
+  }
+  .loan-type-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-bottom: 20px;
+  }
+  .loan-type-card {
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 20px;
+    padding: 16px;
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.85));
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .loan-type-card:hover,
+  .loan-type-card.is-active {
+    transform: translateY(-2px);
+    border-color: #2563eb;
+    box-shadow: 0 14px 26px rgba(37, 99, 235, 0.14);
+  }
+  .loan-type-card h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+  .loan-type-card p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    min-height: 42px;
+    font-size: 13px;
+  }
+  .loan-type-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .loan-form-card,
+  .loan-result-card,
+  .loan-amortization,
+  .loan-comparator {
+    border-radius: 24px;
+  }
+  .loan-summary-panel,
+  .loan-confirm-panel,
+  .loan-state-panel,
+  .loan-active-item,
+  .loan-request-item {
+    border-radius: 20px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(248, 250, 252, 0.75);
+    padding: 18px;
+  }
+  .loan-summary-panel {
+    margin: 16px 0;
+  }
+  .loan-confirm-panel {
+    margin-top: 18px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(37, 99, 235, 0.08));
+    border-color: rgba(59, 130, 246, 0.24);
+  }
+  .loan-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .loan-state-panel {
+    text-align: center;
+    padding: 54px 24px;
+  }
+  .loan-state-panel strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+  .loan-hint {
+    border-radius: 18px;
+    border: 1px solid rgba(34, 197, 94, 0.24);
+    background: rgba(240, 253, 244, 0.9);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #166534;
+    margin-top: 16px;
+  }
+  .loan-subsection-title {
+    margin: 22px 0 12px;
+    font-size: 16px;
+  }
+  .loan-detail-grid {
+    margin: 12px 0 16px;
+  }
+  .loan-meta-box {
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.04);
+    padding: 14px;
+  }
+  .loan-meta-box strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .loan-stack {
+    display: grid;
+    gap: 16px;
+  }
+  .loan-request-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .loan-request-item:last-child {
+    margin-bottom: 0;
+  }
+  .loan-request-item time {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .loan-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .loan-muted {
+    color: var(--muted);
+  }
+  @media (max-width: 980px) {
+    .loan-page-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section class="loan-hero">
+  <div class="loan-hero-kicker">Guided borrowing</div>
+  <h2 style="margin:14px 0 0">Choose the right loan, review the EMI, then decide whether to take it.</h2>
+  <p>Finova now keeps the loan journey simple: pick a loan type, complete the required details, calculate the full repayment picture, and confirm only if you are comfortable moving ahead.</p>
+  <div class="loan-hero-grid">
+    <div class="loan-hero-stat">
+      <div class="loan-hero-stat-label">Active loans</div>
+      <div class="loan-hero-stat-value">{{ loan_portfolio.active_count }}</div>
+    </div>
+    <div class="loan-hero-stat">
+      <div class="loan-hero-stat-label">Borrowed</div>
+      <div class="loan-hero-stat-value">${{ loan_portfolio.total_borrowed|floatformat:2 }}</div>
+    </div>
+    <div class="loan-hero-stat">
+      <div class="loan-hero-stat-label">Remaining</div>
+      <div class="loan-hero-stat-value">${{ loan_portfolio.remaining_balance|floatformat:2 }}</div>
+    </div>
+    <div class="loan-hero-stat">
+      <div class="loan-hero-stat-label">Next due total</div>
+      <div class="loan-hero-stat-value">${{ loan_portfolio.next_due_total|floatformat:2 }}</div>
+    </div>
+  </div>
+</section>
+
+<div class="loan-page-grid">
+  <div class="loan-stack">
+    <div class="card loan-form-card">
+      <h2 class="loan-section-title">Apply For A Loan</h2>
+      <p class="loan-section-copy">Browse the loan types below, select one that matches your need, and complete every required detail before you continue.</p>
+
+      <div id="loanTypeCards" class="loan-type-grid"></div>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if loan_form.non_field_errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.non_field_errors|striptags }}</p>{% endif %}
+        <div class="form-group">
+          <label>{{ loan_form.loan_type.label }}</label>
+          {{ loan_form.loan_type }}
+          {% if loan_form.loan_type.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.loan_type.errors|striptags }}</p>{% endif %}
+        </div>
+
+        <div id="loanTypeSummary" class="loan-summary-panel">
+          <p id="loanTypeDescription" style="margin:0 0 12px;color:var(--muted)">Choose a loan type to view requirements.</p>
+          <div class="loan-summary-grid">
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Interest rate</div>
+              <strong id="loanTypeRate">-</strong>
+            </div>
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Amount range</div>
+              <strong id="loanTypeAmountRange">-</strong>
+            </div>
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Tenure options</div>
+              <strong id="loanTypeTenureOptions">-</strong>
+            </div>
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Required details</div>
+              <strong id="loanTypeRequirements">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="loan-detail-grid">
+          <div class="form-group">
+            <label>{{ loan_form.amount.label }}</label>
+            {{ loan_form.amount }}
+            {% if loan_form.amount.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.amount.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>{{ loan_form.term_months.label }}</label>
+            {{ loan_form.term_months }}
+            {% if loan_form.term_months.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.term_months.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>{{ loan_form.start_date.label }}</label>
+            {{ loan_form.start_date }}
+            {% if loan_form.start_date.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.start_date.errors|striptags }}</p>{% endif %}
+          </div>
+        </div>
+
+        <h3 class="loan-subsection-title">Required borrower details</h3>
+        {{ loan_form.user_inputs_json }}
+        <div id="dynamicLoanFields" class="loan-detail-grid"></div>
+        <div class="loan-hint">
+          Enter all required details first. Finova calculates the full loan picture first, then asks whether you want to take the loan or not before any application is created.
+        </div>
+
+        <div class="loan-confirm-actions">
+          <button class="btn primary btn-simulate" type="submit" name="action" value="calculate">Calculate Loan</button>
+          {% if result %}
+          <a class="btn ghost btn-simulate" href="{% url 'loans' %}">Clear Simulation</a>
+          {% endif %}
+        </div>
+
+        {% if result %}
+        <div class="loan-confirm-panel">
+          <div class="loan-chip">Confirmation step</div>
+          <h3 style="margin:12px 0 6px">Do you want to take this loan?</h3>
+          <p class="loan-muted" style="margin:0">You have now reviewed the EMI, total interest, and repayment window. Recheck the payout destination and borrowing details below before you proceed.</p>
+          <div class="loan-confirm-grid" style="margin-top:14px">
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Loan amount</div>
+              <strong>{{ result.amount_fmt }}</strong>
+            </div>
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Monthly EMI</div>
+              <strong>{{ result.payment_fmt }}</strong>
+            </div>
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Total repayment</div>
+              <strong>{{ result.total_fmt }}</strong>
+            </div>
+            <div class="loan-meta-box">
+              <div class="loan-meta-label">Total interest</div>
+              <strong>{{ result.interest_fmt }}</strong>
+            </div>
+          </div>
+          <h3 class="loan-subsection-title">Disbursement details</h3>
+          <div class="loan-detail-grid">
+            <div class="form-group">
+              <label>{{ loan_form.disbursement_account.label }}</label>
+              {{ loan_form.disbursement_account }}
+              {% if loan_form.disbursement_account.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.disbursement_account.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+              <label>{{ loan_form.disbursement_bank_name.label }}</label>
+              {{ loan_form.disbursement_bank_name }}
+              {% if loan_form.disbursement_bank_name.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.disbursement_bank_name.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+              <label>{{ loan_form.disbursement_account_number.label }}</label>
+              {{ loan_form.disbursement_account_number }}
+              {% if loan_form.disbursement_account_number.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.disbursement_account_number.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+              <label>{{ loan_form.disbursement_ifsc_code.label }}</label>
+              {{ loan_form.disbursement_ifsc_code }}
+              {% if loan_form.disbursement_ifsc_code.errors %}<p style="color:#e11d48;font-size:12px">{{ loan_form.disbursement_ifsc_code.errors|striptags }}</p>{% endif %}
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;margin-top:14px">
+            {{ loan_form.enable_auto_pay }}
+            <span>Enable autopay so Finova treats the EMI as a monthly automatic repayment plan.</span>
+          </label>
+          <div class="loan-hint" style="margin-top:12px">
+            Review the loan type, borrower inputs, repayment summary, and payout destination once more before continuing.
+          </div>
+          <div class="loan-confirm-actions">
+            <button class="btn primary" type="submit" name="action" value="request_loan">Yes, Take This Loan</button>
+            <a class="btn ghost" href="{% url 'loans' %}">No, Not Now</a>
+          </div>
+        </div>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="card loan-amortization">
+      <h2 class="loan-section-title">Payment schedule</h2>
+      <p class="loan-section-copy">Review how each installment splits into interest and principal before you commit.</p>
+      {% if amortization %}
+      <table class="det-table amort-table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th style="text-align:right">Payment</th>
+            <th style="text-align:right">Interest</th>
+            <th style="text-align:right">Principal</th>
+            <th style="text-align:right">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in amortization %}
+          <tr>
+            <td>{{ row.month }}</td>
+            <td style="text-align:right">${{ row.payment }}</td>
+            <td style="text-align:right">${{ row.interest }}</td>
+            <td style="text-align:right">${{ row.principal }}</td>
+            <td style="text-align:right">${{ row.balance }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="loan-muted">The EMI schedule appears after you calculate a loan.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="loan-stack">
+    <div class="card loan-result-card">
+      <h2 class="loan-section-title">Loan summary</h2>
+      <p class="loan-section-copy">This panel gives the user a clean snapshot of what borrowing will look like.</p>
+      {% if result %}
+      <div class="loan-result-grid">
+        <div class="loan-meta-box">
+          <div class="loan-meta-label">Monthly payment</div>
+          <strong>{{ result.payment_fmt }}</strong>
+        </div>
+        <div class="loan-meta-box">
+          <div class="loan-meta-label">Total interest</div>
+          <strong>{{ result.interest_fmt }}</strong>
+        </div>
+        <div class="loan-meta-box">
+          <div class="loan-meta-label">Interest rate</div>
+          <strong>{{ result.interest_rate }}%</strong>
+        </div>
+        <div class="loan-meta-box">
+          <div class="loan-meta-label">Requested amount</div>
+          <strong>{{ result.amount_fmt }}</strong>
+        </div>
+        <div class="loan-meta-box">
+          <div class="loan-meta-label">Total payment</div>
+          <strong>{{ result.total_fmt }}</strong>
+        </div>
+        <div class="loan-meta-box">
+          <div class="loan-meta-label">Tenure</div>
+          <strong>{{ term_months }} months</strong>
+        </div>
+      </div>
+      {% else %}
+      <div class="loan-state-panel">
+        <strong>Run a simulation first</strong>
+        <span class="loan-muted">Once the user fills every detail and calculates the loan, Finova shows a repayment summary and asks whether they want to continue.</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card loan-comparator">
+      <h2 class="loan-section-title">Active loans</h2>
+      <p class="loan-section-copy">Track payoff progress, upcoming dues, and repayment health in one place.</p>
+      {% for detail in loan_details %}
+      <div class="loan-active-item">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+          <strong>{{ detail.loan.name }}</strong>
+          <span class="loan-chip">{{ detail.loan.progress_percent }}% paid</span>
+        </div>
+        <p style="margin:8px 0 0;color:var(--muted)">Next due: {{ detail.loan.next_due_date|default:"-" }} | Remaining: ${{ detail.loan.remaining_balance|floatformat:2 }} | APR: {{ detail.loan.annual_rate }}%</p>
+        <p style="margin:8px 0 0;color:var(--muted)">Disbursement: {{ detail.loan.disbursement_account.name|default:detail.loan.disbursement_bank_name|default:"Pending setup" }} | Autopay: {% if detail.loan.auto_pay_enabled %}Enabled{% else %}Manual{% endif %}</p>
+        <div class="loan-detail-grid">
+          <div class="loan-meta-box">
+            <div class="loan-meta-label">Monthly payment</div>
+            <strong>${{ detail.loan.monthly_payment|floatformat:2 }}</strong>
+          </div>
+          <div class="loan-meta-box">
+            <div class="loan-meta-label">Months left</div>
+            <strong>{{ detail.months_left }}</strong>
+          </div>
+          <div class="loan-meta-box">
+            <div class="loan-meta-label">Next interest</div>
+            <strong>${{ detail.next_interest|floatformat:2 }}</strong>
+          </div>
+          <div class="loan-meta-box">
+            <div class="loan-meta-label">Estimated payoff</div>
+            <strong>{% if detail.payoff_eta %}{{ detail.payoff_eta|date:"M Y" }}{% else %}-{% endif %}</strong>
+          </div>
+        </div>
+        {% if detail.remaining_schedule %}
+        <div style="overflow-x:auto;margin-bottom:12px">
+          <table class="det-table amort-table">
+            <thead>
+              <tr>
+                <th>Upcoming</th>
+                <th style="text-align:right">Payment</th>
+                <th style="text-align:right">Interest</th>
+                <th style="text-align:right">Principal</th>
+                <th style="text-align:right">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in detail.remaining_schedule %}
+              <tr>
+                <td>Month {{ row.month }}</td>
+                <td style="text-align:right">${{ row.payment|floatformat:2 }}</td>
+                <td style="text-align:right">${{ row.interest|floatformat:2 }}</td>
+                <td style="text-align:right">${{ row.principal|floatformat:2 }}</td>
+                <td style="text-align:right">${{ row.balance|floatformat:2 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+        <form method="post" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="pay_loan">
+          <input type="hidden" name="loan_id" value="{{ detail.loan.id }}">
+          <input type="number" step="0.01" min="0.01" name="amount" value="{{ detail.loan.monthly_payment|floatformat:2 }}" required>
+          <button class="btn primary" type="submit">Record Payment</button>
+        </form>
+      </div>
+      {% empty %}
+      <div class="loan-state-panel">
+        <strong>No active loans yet</strong>
+        <span class="loan-muted">The guided application flow above will place approved loans here for tracking.</span>
+      </div>
+      {% endfor %}
+
+      <h2 class="loan-section-title" style="margin-top:24px">Recent requests</h2>
+      {% for loan in recent_loans %}
+      <div class="loan-request-item">
+        <div>
+          <time>{{ loan.created_at|date:"d/m/Y H:i" }}</time>
+          <div style="font-weight:600;margin-top:4px">{{ loan.name }}</div>
+          <div class="loan-muted">${{ loan.amount }} | {{ loan.term_months }} months</div>
+        </div>
+        <span class="loan-chip">{{ loan.get_status_display }}</span>
+      </div>
+      {% empty %}
+      <div class="loan-state-panel">
+        <strong>No requests yet</strong>
+        <span class="loan-muted">Calculated loans will appear here once the user chooses to continue.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ loan_types_json|json_script:"loan-types-data" }}
+<script>
+  (function () {
+    const loanTypes = JSON.parse(document.getElementById("loan-types-data").textContent || "[]");
+    const loanTypeSelect = document.getElementById("id_loan_type");
+    const tenureInput = document.getElementById("id_term_months");
+    const hiddenInputs = document.getElementById("id_user_inputs_json");
+    const dynamicContainer = document.getElementById("dynamicLoanFields");
+    const description = document.getElementById("loanTypeDescription");
+    const rate = document.getElementById("loanTypeRate");
+    const amountRange = document.getElementById("loanTypeAmountRange");
+    const tenureOptions = document.getElementById("loanTypeTenureOptions");
+    const requirements = document.getElementById("loanTypeRequirements");
+    const loanTypeCards = document.getElementById("loanTypeCards");
+    if (!loanTypeSelect || !dynamicContainer || !hiddenInputs) return;
+
+    function parseStoredInputs() {
+      try {
+        return JSON.parse(hiddenInputs.value || "{}");
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function selectedLoanType() {
+      return loanTypes.find((item) => String(item.id) === loanTypeSelect.value);
+    }
+
+    function coerceValue(type, value) {
+      if (type === "number") return value === "" ? "" : Number(value);
+      if (type === "boolean") return Boolean(value);
+      return value;
+    }
+
+    function prettifyFieldName(value) {
+      return value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    function syncDynamicValues() {
+      const current = {};
+      dynamicContainer.querySelectorAll("[data-loan-field]").forEach((input) => {
+        current[input.name] = coerceValue(input.dataset.type, input.value);
+      });
+      hiddenInputs.value = JSON.stringify(current);
+    }
+
+    function renderLoanCards() {
+      if (!loanTypeCards) return;
+      loanTypeCards.innerHTML = "";
+      loanTypes.forEach((loanType) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "loan-type-card";
+        card.dataset.loanTypeCard = String(loanType.id);
+        card.innerHTML = `
+          <h3>${loanType.name}</h3>
+          <p>${loanType.description || "Flexible loan option."}</p>
+          <div class="loan-type-meta">
+            <span>${loanType.interest_rate}% APR</span>
+            <span>${loanType.tenure_options.join(", ")} mo</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          loanTypeSelect.value = String(loanType.id);
+          renderDynamicFields({ preserveExisting: false, setDefaultTenure: true });
+        });
+        loanTypeCards.appendChild(card);
+      });
+    }
+
+    function updateActiveCard() {
+      if (!loanTypeCards) return;
+      loanTypeCards.querySelectorAll("[data-loan-type-card]").forEach((card) => {
+        card.classList.toggle("is-active", card.dataset.loanTypeCard === loanTypeSelect.value);
+      });
+    }
+
+    function renderDynamicFields(options) {
+      const settings = options || {};
+      const preserveExisting = settings.preserveExisting !== false;
+      const setDefaultTenure = Boolean(settings.setDefaultTenure);
+      const existingValues = preserveExisting ? parseStoredInputs() : {};
+      const loanType = selectedLoanType();
+      dynamicContainer.innerHTML = "";
+      if (!loanType) {
+        description.textContent = "Choose a loan type to view requirements.";
+        rate.textContent = "-";
+        amountRange.textContent = "-";
+        tenureOptions.textContent = "-";
+        requirements.textContent = "-";
+        hiddenInputs.value = "{}";
+        updateActiveCard();
+        return;
+      }
+
+      description.textContent = loanType.description || "Complete the required details below.";
+      rate.textContent = `${loanType.interest_rate}%`;
+      amountRange.textContent = `$${loanType.min_amount.toFixed(2)} - $${loanType.max_amount.toFixed(2)}`;
+      tenureOptions.textContent = loanType.tenure_options.join(", ");
+      const requirementKeys = Object.keys(loanType.required_fields || {});
+      requirements.textContent = requirementKeys.length ? requirementKeys.map(prettifyFieldName).join(", ") : "No extra details";
+
+      if (setDefaultTenure || !tenureInput.value) {
+        tenureInput.value = loanType.tenure_options[0] || tenureInput.value;
+      }
+
+      Object.entries(loanType.required_fields || {}).forEach(([fieldName, config]) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "form-group";
+        const label = document.createElement("label");
+        label.textContent = `${prettifyFieldName(fieldName)}${config.required ? " *" : ""}`;
+        const input = document.createElement("input");
+        input.name = fieldName;
+        input.dataset.loanField = "1";
+        input.dataset.type = config.type || "string";
+        input.required = Boolean(config.required);
+        input.className = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900";
+        input.type = config.type === "number" ? "number" : "text";
+        input.step = config.type === "number" ? "0.01" : "";
+        input.value = existingValues[fieldName] ?? "";
+        input.addEventListener("input", syncDynamicValues);
+        wrapper.appendChild(label);
+        wrapper.appendChild(input);
+        dynamicContainer.appendChild(wrapper);
+      });
+
+      updateActiveCard();
+      syncDynamicValues();
+    }
+
+    renderLoanCards();
+    loanTypeSelect.addEventListener("change", function () {
+      renderDynamicFields({ preserveExisting: false, setDefaultTenure: true });
+    });
+    renderDynamicFields({ preserveExisting: true, setDefaultTenure: false });
+  })();
+</script>
+{% endblock %}

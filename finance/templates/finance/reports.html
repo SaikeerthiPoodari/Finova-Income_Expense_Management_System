@@ -1,0 +1,143 @@
+{% extends "finance/base.html" %}
+{% block title %}Reports | Finova Pro{% endblock %}
+{% block content %}
+<section class="space-y-6">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-lg font-semibold">Monthly Reports</h3>
+      <a href="{% url 'export_reports_csv' %}?month={{ month_filter }}&search_month={{ month_search|urlencode }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700">Export Report</a>
+    </div>
+
+    <form method="get" class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div>
+        <label class="mb-1 block text-sm font-medium">Filter Month</label>
+        <select name="month" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+          <option value="">All Months</option>
+          {% for month in available_months %}
+            <option value="{{ month|date:'Y-m' }}" {% if month_filter == month|date:'Y-m' %}selected{% endif %}>{{ month|date:"M Y" }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-sm font-medium">Search Month</label>
+        <input type="text" name="search_month" value="{{ month_search }}" placeholder="Ex: 2026-02 or Feb 2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+      </div>
+      <div class="flex items-end gap-2">
+        <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white dark:bg-slate-200 dark:text-slate-900">Apply</button>
+        <a href="{% url 'reports' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700">Reset</a>
+      </div>
+    </form>
+
+    {% if report_rows %}
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+        <table class="min-w-full text-sm">
+          <thead class="sticky top-0 bg-slate-50 dark:bg-slate-900">
+            <tr>
+              <th class="px-4 py-3 text-left">Month</th>
+              <th class="px-4 py-3 text-right">Income</th>
+              <th class="px-4 py-3 text-right">Expense</th>
+              <th class="px-4 py-3 text-right">Net</th>
+              <th class="px-4 py-3 text-right">Transactions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in report_rows %}
+              <tr class="border-t border-slate-100 dark:border-slate-800">
+                <td class="px-4 py-3">{{ row.month }}</td>
+                <td class="px-4 py-3 text-right text-emerald-600">${{ row.income|floatformat:2 }}</td>
+                <td class="px-4 py-3 text-right text-rose-600">${{ row.expense|floatformat:2 }}</td>
+                <td class="px-4 py-3 text-right {% if row.net >= 0 %}text-cyan-600{% else %}text-rose-600{% endif %}">${{ row.net|floatformat:2 }}</td>
+                <td class="px-4 py-3 text-right">{{ row.tx_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">No report data yet.</div>
+    {% endif %}
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Visual Report</h3>
+    <div class="h-80"><canvas id="monthlyReportChart"></canvas></div>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Expense Category Details</h3>
+    {% if category_breakdown %}
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {% for row in category_breakdown %}
+          <div class="rounded-lg border border-slate-200 px-4 py-3 text-sm dark:border-slate-700">
+            <div class="flex items-center justify-between">
+              <span>{{ row.category__name }}</span>
+              <strong>${{ row.total|floatformat:2 }}</strong>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">No category data for selected filter.</div>
+    {% endif %}
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Detailed Transactions</h3>
+    {% if detailed_transactions %}
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+        <table class="min-w-full text-sm">
+          <thead class="sticky top-0 bg-slate-50 dark:bg-slate-900">
+            <tr>
+              <th class="px-4 py-3 text-left">Date</th>
+              <th class="px-4 py-3 text-left">Type</th>
+              <th class="px-4 py-3 text-left">Category</th>
+              <th class="px-4 py-3 text-left">Account</th>
+              <th class="px-4 py-3 text-left">Description</th>
+              <th class="px-4 py-3 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in detailed_transactions %}
+              <tr class="border-t border-slate-100 dark:border-slate-800">
+                <td class="px-4 py-3">{{ tx.date }}</td>
+                <td class="px-4 py-3">{{ tx.get_type_display }}</td>
+                <td class="px-4 py-3">{{ tx.category.name|default:"-" }}</td>
+                <td class="px-4 py-3">{{ tx.account.name|default:"-" }}</td>
+                <td class="px-4 py-3">{{ tx.description }}</td>
+                <td class="px-4 py-3 text-right">${{ tx.amount|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">No transaction details found.</div>
+    {% endif %}
+  </article>
+</section>
+{{ chart_data|json_script:"monthly-report-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const reportChartData = JSON.parse(document.getElementById("monthly-report-chart-data").textContent);
+  new Chart(document.getElementById("monthlyReportChart"), {
+    type: "bar",
+    data: {
+      labels: reportChartData.labels,
+      datasets: [
+        { label: "Income", data: reportChartData.income, backgroundColor: "#10b981", borderRadius: 8 },
+        { label: "Expense", data: reportChartData.expense, backgroundColor: "#ef4444", borderRadius: 8 },
+        { label: "Net", data: reportChartData.net, type: "line", borderColor: "#0ea5e9", pointBackgroundColor: "#0ea5e9", tension: 0.35 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom" } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

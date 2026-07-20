@@ -1,0 +1,178 @@
+{% extends "finance/base.html" %}
+{% block title %}Account Details | Finova Pro{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-4xl space-y-6">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-sm text-slate-500">{{ account.get_type_display }}</p>
+        <h3 class="text-xl font-semibold">{{ account.name }}</h3>
+      </div>
+      <a href="{% url 'accounts' %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700">Back to Accounts</a>
+    </div>
+
+    {% if show_details %}
+      <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          <p class="text-xs text-slate-500">Available Balance</p>
+          <p class="mt-1 text-2xl font-bold">${{ account.balance|floatformat:2 }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          <p class="text-xs text-slate-500">Bank</p>
+          <p class="mt-1 flex items-center gap-2 text-sm font-medium">
+            {% if account.bank_logo_url %}<img src="{{ account.bank_logo_url }}" alt="{{ account.bank_name }}" class="h-4 w-4 rounded-sm" />{% endif %}
+            <span>{{ account.bank_name|default:"-" }}</span>
+          </p>
+          <p class="mt-1 text-xs text-slate-500">A/C: {{ account.account_number|default:"-" }}</p>
+          <p class="text-xs text-slate-500">IFSC: {{ account.ifsc_code|default:"-" }}</p>
+          <p class="text-xs text-slate-500">UPI: {{ account.upi_id|default:"-" }}</p>
+          <p class="text-xs text-slate-500">Phone: {{ account.phone_number|default:"-" }}</p>
+        </div>
+      </div>
+    {% else %}
+      <form method="post" class="mt-5 max-w-sm space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify_pin" />
+        <p class="text-sm text-slate-500">Enter account PIN to view account details.</p>
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ pin_form.account_pin.label }}</label>
+          {{ pin_form.account_pin }}
+          {% if pin_form.account_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ pin_form.account_pin.errors|striptags }}</p>{% endif %}
+        </div>
+        <button class="rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Verify PIN</button>
+      </form>
+
+      <form method="post" class="mt-6 max-w-sm space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="forgot_pin" />
+        <p class="text-sm font-semibold">Forgot Account PIN</p>
+        <p class="text-xs text-slate-500">Use your login password to set a new account PIN.</p>
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ forgot_pin_form.login_password.label }}</label>
+          {{ forgot_pin_form.login_password }}
+          {% if forgot_pin_form.login_password.errors %}<p class="mt-1 text-xs text-rose-500">{{ forgot_pin_form.login_password.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ forgot_pin_form.new_pin.label }}</label>
+          {{ forgot_pin_form.new_pin }}
+          {% if forgot_pin_form.new_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ forgot_pin_form.new_pin.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ forgot_pin_form.confirm_new_pin.label }}</label>
+          {{ forgot_pin_form.confirm_new_pin }}
+          {% if forgot_pin_form.confirm_new_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ forgot_pin_form.confirm_new_pin.errors|striptags }}</p>{% endif %}
+        </div>
+        <button class="rounded-xl border border-slate-900 px-4 py-2 text-slate-900 dark:border-slate-200 dark:text-slate-200">Update PIN</button>
+      </form>
+    {% endif %}
+  </article>
+
+  {% if show_details %}
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h3 class="mb-4 text-lg font-semibold">Account Security</h3>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <form method="post" class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reset_pin" />
+          <p class="text-sm font-semibold">Reset PIN</p>
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ reset_pin_form.current_pin.label }}</label>
+            {{ reset_pin_form.current_pin }}
+            {% if reset_pin_form.current_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ reset_pin_form.current_pin.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ reset_pin_form.new_pin.label }}</label>
+            {{ reset_pin_form.new_pin }}
+            {% if reset_pin_form.new_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ reset_pin_form.new_pin.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ reset_pin_form.confirm_new_pin.label }}</label>
+            {{ reset_pin_form.confirm_new_pin }}
+            {% if reset_pin_form.confirm_new_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ reset_pin_form.confirm_new_pin.errors|striptags }}</p>{% endif %}
+          </div>
+          <button class="rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Reset PIN</button>
+        </form>
+
+        <form method="post" class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="forgot_pin" />
+          <p class="text-sm font-semibold">Forgot PIN</p>
+          <p class="text-xs text-slate-500">Verify login password and set a new PIN.</p>
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ forgot_pin_form.login_password.label }}</label>
+            {{ forgot_pin_form.login_password }}
+            {% if forgot_pin_form.login_password.errors %}<p class="mt-1 text-xs text-rose-500">{{ forgot_pin_form.login_password.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ forgot_pin_form.new_pin.label }}</label>
+            {{ forgot_pin_form.new_pin }}
+            {% if forgot_pin_form.new_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ forgot_pin_form.new_pin.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ forgot_pin_form.confirm_new_pin.label }}</label>
+            {{ forgot_pin_form.confirm_new_pin }}
+            {% if forgot_pin_form.confirm_new_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ forgot_pin_form.confirm_new_pin.errors|striptags }}</p>{% endif %}
+          </div>
+          <button class="rounded-xl border border-slate-900 px-4 py-2 text-slate-900 dark:border-slate-200 dark:text-slate-200">Set New PIN</button>
+        </form>
+      </div>
+
+      <div class="mt-6 rounded-xl border border-rose-300 p-4 dark:border-rose-800">
+        <p class="text-sm font-semibold text-rose-600">Delete Account</p>
+        <p class="mt-1 text-xs text-slate-500">
+          This will remove this account. Linked transactions will remain but account reference becomes empty.
+        </p>
+        <form method="post" class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_account" />
+          <div>
+            <label class="mb-1 block text-sm font-medium">{{ delete_form.account_pin.label }}</label>
+            {{ delete_form.account_pin }}
+            {% if delete_form.account_pin.errors %}<p class="mt-1 text-xs text-rose-500">{{ delete_form.account_pin.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="md:col-span-2">
+            <label class="mb-1 block text-sm font-medium">{{ delete_form.confirm_name.label }} (type: {{ account.name }})</label>
+            {{ delete_form.confirm_name }}
+            {% if delete_form.confirm_name.errors %}<p class="mt-1 text-xs text-rose-500">{{ delete_form.confirm_name.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="md:col-span-3">
+            <button class="rounded-xl border border-rose-500 px-4 py-2 text-rose-600">Delete Account</button>
+          </div>
+        </form>
+      </div>
+    </article>
+
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h3 class="mb-4 text-lg font-semibold">Recent Transactions</h3>
+      {% if account_transactions %}
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-900">
+              <tr>
+                <th class="px-4 py-3 text-left">Date</th>
+                <th class="px-4 py-3 text-left">Description</th>
+                <th class="px-4 py-3 text-left">Category</th>
+                <th class="px-4 py-3 text-left">Type</th>
+                <th class="px-4 py-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx in account_transactions %}
+                <tr class="border-t border-slate-100 dark:border-slate-800">
+                  <td class="px-4 py-3">{{ tx.date }}</td>
+                  <td class="px-4 py-3">{{ tx.description }}</td>
+                  <td class="px-4 py-3">{{ tx.category.name|default:"-" }}</td>
+                  <td class="px-4 py-3">{{ tx.get_type_display }}</td>
+                  <td class="px-4 py-3 text-right">${{ tx.amount|floatformat:2 }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm dark:border-slate-700">No transactions in this account yet.</div>
+      {% endif %}
+    </article>
+  {% endif %}
+</section>
+{% endblock %}

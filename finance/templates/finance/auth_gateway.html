@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finova | Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-full items-center justify-center bg-slate-100 p-4 font-[Inter]">
+  <div class="w-full max-w-xl rounded-3xl bg-white p-8 shadow-2xl">
+    <p class="text-sm font-semibold text-cyan-600">Finova Pro</p>
+    <h1 class="mt-2 text-3xl font-extrabold text-slate-900">Start your finance workspace</h1>
+    <p class="mt-2 text-sm text-slate-600">Sign in, register a new account, or open Django admin.</p>
+    <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <a href="{% url 'login' %}" class="rounded-xl bg-slate-900 px-4 py-3 text-center font-semibold text-white">Login</a>
+      <a href="{% url 'accounts_register' %}" class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-3 text-center font-semibold text-white">Register</a>
+      <a href="/admin/" class="rounded-xl border border-slate-300 px-4 py-3 text-center font-semibold text-slate-800">Admin</a>
+    </div>
+  </div>
+</body>
+</html>

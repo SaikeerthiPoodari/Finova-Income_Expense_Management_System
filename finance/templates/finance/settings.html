@@ -1,0 +1,153 @@
+{% extends "finance/base.html" %}
+{% block title %}Settings | Finova Pro{% endblock %}
+{% block content %}
+<section class="space-y-6">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Application Settings</h3>
+    <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+      <p>Dark mode preference is stored locally in your browser.</p>
+      <p>For production, configure secure cookie settings, HTTPS, and database backups.</p>
+    </div>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h3 class="text-lg font-semibold">Need Help?</h3>
+      <button id="helpToggleBtn" type="button" class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white">
+        Help
+      </button>
+    </div>
+    <div id="helpPanel" class="mt-4 hidden space-y-4 text-sm text-slate-700 dark:text-slate-300">
+      <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+        <h4 class="mb-3 text-base font-semibold">FAQs</h4>
+        <div id="faqList" class="space-y-2"></div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+        <h4 class="mb-3 text-base font-semibold">Ask a Query</h4>
+        <div class="grid grid-cols-1 gap-2 md:grid-cols-4">
+          <input id="helpQueryInput" type="text" placeholder="Ask anything (e.g., How to reset account PIN?)" class="rounded-xl border border-slate-300 px-3 py-2 md:col-span-3 dark:border-slate-700 dark:bg-slate-900" />
+          <button id="askHelpBtn" type="button" class="rounded-xl bg-slate-900 px-3 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Get Answer</button>
+        </div>
+        <div id="helpAnswerBox" class="mt-3 hidden rounded-xl border border-cyan-200 bg-cyan-50 p-3 text-sm dark:border-cyan-900 dark:bg-cyan-950/30">
+          <p class="font-semibold text-cyan-700 dark:text-cyan-300">Answer</p>
+          <p id="helpAnswerText" class="mt-1"></p>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const helpBtn = document.getElementById("helpToggleBtn");
+    const panel = document.getElementById("helpPanel");
+    const faqList = document.getElementById("faqList");
+    const queryInput = document.getElementById("helpQueryInput");
+    const askBtn = document.getElementById("askHelpBtn");
+    const answerBox = document.getElementById("helpAnswerBox");
+    const answerText = document.getElementById("helpAnswerText");
+    if (!helpBtn || !panel || !faqList || !queryInput || !askBtn || !answerBox || !answerText) return;
+
+    const faqData = [
+      {
+        q: "How do I add and secure an account?",
+        a: "Go to Accounts, fill account details, set Account PIN, and create account. Use Open Account to view full details with PIN."
+      },
+      {
+        q: "How do I check account balance?",
+        a: "Open Accounts and click Open Account. Enter account PIN to unlock details and view current balance."
+      },
+      {
+        q: "How do I reset or recover account PIN?",
+        a: "Inside Open Account page, use Reset PIN (current PIN required) or Forgot PIN (login password required)."
+      },
+      {
+        q: "How do I add a transaction?",
+        a: "Go to Transactions, fill amount/type/category/account, enter account PIN, then submit Add Transaction."
+      },
+      {
+        q: "How do I use QR payments?",
+        a: "In Transactions top section, click Start Scan for UPI QR or paste payload manually, then submit Pay from Scanned QR."
+      },
+      {
+        q: "How do Savings Jar deposits/withdrawals work?",
+        a: "In Savings Jar, select source/destination account, enter amount and account PIN, then add/withdraw."
+      },
+      {
+        q: "How do I delete an account?",
+        a: "Open Account -> Account Security -> Delete Account. Enter account PIN and exact account name to confirm delete."
+      },
+      {
+        q: "How do I export reports?",
+        a: "Open Reports for analytics and use export CSV options in Reports/Transactions pages."
+      }
+    ];
+
+    const queryRules = [
+      { keys: ["add", "account", "create", "new account"], answer: faqData[0].a },
+      { keys: ["balance", "check balance", "view balance"], answer: faqData[1].a },
+      { keys: ["reset pin", "forgot pin", "pin", "password pin"], answer: faqData[2].a },
+      { keys: ["transaction", "add transaction", "income", "expense"], answer: faqData[3].a },
+      { keys: ["qr", "scan", "upi", "phonepe", "gpay"], answer: faqData[4].a },
+      { keys: ["savings", "jar", "withdraw", "deposit"], answer: faqData[5].a },
+      { keys: ["delete account", "remove account"], answer: faqData[6].a },
+      { keys: ["report", "export", "csv"], answer: faqData[7].a }
+    ];
+
+    faqData.forEach(function (row, idx) {
+      const item = document.createElement("details");
+      item.className = "rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700";
+      if (idx === 0) item.open = true;
+      const summary = document.createElement("summary");
+      summary.className = "cursor-pointer font-medium";
+      summary.textContent = row.q;
+      const ans = document.createElement("p");
+      ans.className = "mt-2 text-sm text-slate-600 dark:text-slate-300";
+      ans.textContent = row.a;
+      item.appendChild(summary);
+      item.appendChild(ans);
+      faqList.appendChild(item);
+    });
+
+    function resolveAnswer(query) {
+      const q = (query || "").toLowerCase().trim();
+      if (!q) return "Type your query above and click Get Answer.";
+      let bestScore = 0;
+      let bestAnswer = "";
+      queryRules.forEach(function (rule) {
+        let score = 0;
+        rule.keys.forEach(function (k) {
+          if (q.includes(k)) score += 1;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestAnswer = rule.answer;
+        }
+      });
+      if (bestScore === 0) {
+        return "I could not find an exact match. Check FAQs above or rephrase with keywords like account, PIN, transaction, QR, savings, report, or delete.";
+      }
+      return bestAnswer;
+    }
+
+    function showAnswer() {
+      answerText.textContent = resolveAnswer(queryInput.value);
+      answerBox.classList.remove("hidden");
+    }
+
+    helpBtn.addEventListener("click", function () {
+      panel.classList.toggle("hidden");
+    });
+    askBtn.addEventListener("click", showAnswer);
+    queryInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        showAnswer();
+      }
+    });
+  })();
+</script>
+{% endblock %}

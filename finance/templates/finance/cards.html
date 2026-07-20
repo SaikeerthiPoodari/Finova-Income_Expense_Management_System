@@ -1,0 +1,133 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Cards - Income Expense{% endblock %}
+{% block page_title %}My Cards{% endblock %}
+{% block subtitle %}Manage your virtual and physical cards{% endblock %}
+
+{% block content %}
+<div class="card-intro">
+  <div class="intro-badge">Available cards</div>
+  <p>Create new cards and control limits and blocking in real time.</p>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <h3 style="margin-top:0">Create new card</h3>
+  <form method="post" class="add-form">
+    {% csrf_token %}
+    <select name="card_type">
+      <option value="credit">Credit</option>
+      <option value="debit">Debit</option>
+      <option value="prepaid">Prepaid</option>
+    </select>
+    <input name="name" type="text" placeholder="Card name" required>
+    <input name="number" type="text" placeholder="Card number (#### #### #### ####)" required>
+    <input name="holder_name" type="text" placeholder="Card holder name" value="{{ profile.full_name }}" required>
+    <input name="expiry" type="text" placeholder="Expiry (MM/YY)" required>
+    <input name="cvv" type="text" placeholder="CVV" required>
+    <select name="color">
+      <option value="purple">Purple</option>
+      <option value="green">Green</option>
+      <option value="blue">Blue</option>
+      <option value="red">Red</option>
+      <option value="orange">Orange</option>
+    </select>
+    <input name="limit" type="number" step="0.01" min="100" value="5000">
+    <button class="btn primary" type="submit">Create card</button>
+  </form>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <h3 style="margin-top:0">Track card income and expenses</h3>
+  <form method="post" action="{% url 'add_card_transaction' %}" class="add-form">
+    {% csrf_token %}
+    <select name="card_id" required>
+      <option value="">Select card</option>
+      {% for card in cards %}
+      <option value="{{ card.id }}">{{ card.name }} ({{ card.number }})</option>
+      {% endfor %}
+    </select>
+    <select name="transaction_type" required>
+      <option value="expense">Expense</option>
+      <option value="income">Income</option>
+    </select>
+    <input name="description" type="text" placeholder="Transaction description" required>
+    <input name="amount" type="number" step="0.01" min="0.01" placeholder="Amount" required>
+    <button class="btn primary" type="submit">Add card transaction</button>
+  </form>
+</div>
+
+<div class="cards-section">
+  {% for card in cards %}
+  <div class="card-container">
+    <div class="card-wrapper">
+      <div class="card-3d">
+        <div class="card-face card-front card-color-{{ card.color }}">
+          <div class="card-header-3d">
+            <div class="card-logo">FH</div>
+            <div class="card-chip"></div>
+          </div>
+          <div class="card-number">{{ card.number }}</div>
+          <div class="card-footer-3d">
+            <div class="card-holder">
+              <small>Holder</small>
+              <strong>{{ card.holder_name }}</strong>
+            </div>
+            <div class="card-validity">
+              <small>Expiry</small>
+              <strong>{{ card.expiry }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:14px">
+      <strong>{{ card.name }}</strong>
+      <p style="margin:6px 0;color:var(--muted)">{{ card.get_card_type_display }}{% if card.is_blocked %} - Blocked{% endif %}</p>
+      <p style="margin:0 0 8px 0">Limit: ${{ card.limit }} | Used: ${{ card.used_limit }}</p>
+      <div style="margin:0 0 10px 0;font-size:13px;color:var(--muted);display:grid;gap:4px">
+        <div>Income: {{ card.stats.income_fmt }}</div>
+        <div>Expenses: {{ card.stats.expense_fmt }}</div>
+        <div>Net: {{ card.stats.net_fmt }}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <form method="post" action="{% url 'card_toggle_block' card.id %}">
+          {% csrf_token %}
+          <button class="btn ghost" type="submit">{% if card.is_blocked %}Unblock{% else %}Block{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'card_delete' card.id %}">
+          {% csrf_token %}
+          <button class="btn ghost" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card">No cards created yet.</div>
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:24px">
+  <h3 style="margin-top:0">Recent card transactions</h3>
+  <div class="det-list">
+    {% for tx in card_transactions %}
+    <div class="det-item">
+      <div class="det-left">
+        <div class="det-date">{{ tx.created_at|date:"d/m/Y" }}</div>
+        <div class="det-time">{{ tx.created_at|date:"H:i" }}</div>
+      </div>
+      <div class="det-mid">
+        <div class="det-category">{{ tx.card.name }}</div>
+        <div class="det-desc">{{ tx.description }}</div>
+      </div>
+      <div class="det-right">
+        <div class="det-amount {% if tx.amount >= 0 %}green{% else %}red{% endif %}">
+          {% if tx.amount >= 0 %}+{% endif %}${{ tx.amount }}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p style="color:var(--muted)">No card transactions yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

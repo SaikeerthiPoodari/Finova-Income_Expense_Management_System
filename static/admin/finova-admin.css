@@ -1,0 +1,653 @@
+:root {
+  --primary: #0f3d5e;
+  --primary-strong: #0b2d46;
+  --accent: #1f8a70;
+  --surface: #f4f7fb;
+  --panel: #ffffff;
+  --border: #d8e1eb;
+  --text: #122033;
+  --muted: #61758a;
+  --danger: #ba3f3f;
+  --shadow: 0 18px 45px rgba(15, 39, 64, 0.12);
+  --radius: 18px;
+}
+
+html, body {
+  font-family: "Manrope", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(31, 138, 112, 0.12), transparent 28%),
+    linear-gradient(180deg, #f7fafc 0%, #eef3f8 100%);
+  color: var(--text);
+}
+
+#header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(11, 45, 70, 0.22);
+}
+
+#header a:link, #header a:visited {
+  color: #fff;
+}
+
+div.breadcrumbs {
+  background: rgba(15, 61, 94, 0.92);
+  border: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.finova-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.finova-brand__mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #34c3a0 0%, #7dd3fc 100%);
+  color: #0b2d46;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.finova-brand__eyebrow,
+.finova-nav-meta {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+#site-name a {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+#container,
+#content {
+  background: transparent;
+}
+
+.module,
+#changelist-filter,
+.inline-group,
+.submit-row,
+.dashboard #content .module table,
+.results,
+.paginator,
+.object-tools a,
+form .aligned div.form-row,
+.selector,
+.selector-available,
+.selector-chosen {
+  border-radius: var(--radius);
+}
+
+.module,
+#changelist-filter,
+.inline-group,
+.submit-row,
+.dashboard #content .module,
+.results,
+.login #content-main form,
+.selector {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: transparent;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 800;
+  border-bottom: 1px solid var(--border);
+}
+
+a:link, a:visited {
+  color: var(--primary);
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+.button,
+.object-tools a {
+  background: linear-gradient(135deg, var(--primary) 0%, #14527d 100%);
+  color: #fff;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(15, 61, 94, 0.2);
+}
+
+button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+.button:hover,
+.object-tools a:hover {
+  background: linear-gradient(135deg, #14527d 0%, var(--accent) 100%);
+}
+
+input, textarea, select, .vTextField {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: rgba(31, 138, 112, 0.65);
+  box-shadow: 0 0 0 4px rgba(31, 138, 112, 0.12);
+}
+
+table thead th {
+  background: #eef4f8;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:nth-child(even) {
+  background: #f9fbfd;
+}
+
+tbody tr:hover {
+  background: rgba(31, 138, 112, 0.06);
+}
+
+.messagelist li {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.login {
+  background:
+    radial-gradient(circle at top left, rgba(125, 211, 252, 0.28), transparent 30%),
+    linear-gradient(145deg, #f4f8fb 0%, #eaf1f7 100%);
+}
+
+.login #container {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  width: min(1120px, calc(100vw - 32px));
+  margin: 0 auto;
+}
+
+.login #content {
+  padding: 32px;
+  width: 100%;
+}
+
+.finova-login-shell {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1080px;
+}
+
+.finova-login-panel {
+  background: var(--panel);
+  border: 1px solid rgba(216, 225, 235, 0.95);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.finova-login-panel--hero {
+  padding: 44px;
+  background:
+    radial-gradient(circle at top right, rgba(125, 211, 252, 0.26), transparent 30%),
+    linear-gradient(135deg, #0f3d5e 0%, #173f5f 52%, #1f8a70 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.finova-login-panel--form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.finova-login-header {
+  padding: 14px 18px 2px;
+}
+
+.finova-form-kicker {
+  margin: 0 0 8px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.finova-login-header h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  letter-spacing: -0.04em;
+}
+
+.finova-login-header p:last-child {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.finova-kicker {
+  margin: 0 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.finova-login-panel--hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  max-width: 10ch;
+  overflow-wrap: anywhere;
+}
+
+.finova-login-copy {
+  max-width: 28rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.finova-login-points {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finova-login-points li {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.login #content-main form {
+  padding: 26px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.login #content-main {
+  width: 100%;
+}
+
+.login #content-main form p {
+  margin: 0;
+}
+
+.login .form-row,
+.login .form-row + .submit-row {
+  margin-top: 0;
+}
+
+.login .form-row {
+  padding: 0;
+  border: 0;
+}
+
+.login label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.login input[type="text"],
+.login input[type="password"],
+.login input[type="email"] {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  font-size: 0.98rem;
+}
+
+.login .help,
+.login .password-reset-link {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.login .password-reset-link {
+  margin-top: -4px;
+}
+
+.login .submit-row {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  margin-top: 6px;
+}
+
+.login .submit-row input {
+  width: 100%;
+  padding: 12px 18px;
+  min-height: 48px;
+  font-size: 0.96rem;
+}
+
+@media (max-width: 1180px) {
+  .finova-login-shell {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+  }
+
+  .finova-login-panel--hero h1 {
+    max-width: 12ch;
+    font-size: clamp(1.9rem, 5vw, 2.8rem);
+  }
+
+  .finova-login-copy {
+    max-width: 100%;
+  }
+}
+
+.errornote {
+  border-radius: 14px;
+  border: 1px solid rgba(186, 63, 63, 0.2);
+  background: rgba(186, 63, 63, 0.08);
+  color: var(--danger);
+}
+
+.finova-dashboard {
+  display: grid;
+  gap: 24px;
+}
+
+.finova-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at top right, rgba(125, 211, 252, 0.28), transparent 32%),
+    linear-gradient(135deg, #0f3d5e 0%, #173f5f 55%, #1f8a70 100%);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.finova-kicker--dark {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.finova-hero h1 {
+  margin: 0 0 10px;
+  max-width: 13ch;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+
+.finova-hero__copy {
+  max-width: 56rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.finova-hero__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.finova-button--secondary,
+.finova-button--secondary:link,
+.finova-button--secondary:visited {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+
+.finova-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.finova-metric {
+  padding: 22px 22px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.finova-metric p,
+.finova-panel__eyebrow,
+.finova-app-card__eyebrow {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.finova-metric h2 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+
+.finova-metric span {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.finova-metric--primary {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f6fb 100%);
+}
+
+.finova-metric--teal {
+  background: linear-gradient(180deg, #ffffff 0%, #eefaf7 100%);
+}
+
+.finova-metric--success {
+  background: linear-gradient(180deg, #ffffff 0%, #effaf3 100%);
+}
+
+.finova-metric--warning {
+  background: linear-gradient(180deg, #ffffff 0%, #fff6ec 100%);
+}
+
+.finova-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.8fr);
+  gap: 24px;
+}
+
+.finova-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.finova-panel {
+  padding: 24px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow);
+}
+
+.finova-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.finova-panel__header h2,
+.finova-app-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.finova-app-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.finova-app-card {
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #fff 0%, #f8fbfd 100%);
+}
+
+.finova-app-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.finova-model-list,
+.finova-stat-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.finova-model-list li,
+.finova-stat-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #e8eef5;
+}
+
+.finova-model-list li:first-child,
+.finova-stat-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.finova-model-actions {
+  display: inline-flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.finova-table-wrap {
+  overflow-x: auto;
+}
+
+.finova-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.finova-table th,
+.finova-table td {
+  padding: 14px 12px;
+  border-top: 1px solid #e8eef5;
+  text-align: left;
+}
+
+.finova-table thead th {
+  border-top: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.finova-badge {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.finova-badge--income {
+  background: rgba(31, 138, 112, 0.12);
+  color: #136750;
+}
+
+.finova-badge--expense {
+  background: rgba(186, 63, 63, 0.12);
+  color: #a13b3b;
+}
+
+.finova-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .finova-hero,
+  .finova-login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login #content {
+    padding: 18px;
+  }
+
+  .finova-login-panel--hero,
+  .finova-login-panel--form {
+    padding: 24px;
+  }
+
+  .finova-login-header {
+    padding: 0 0 6px;
+  }
+
+  .finova-hero {
+    flex-direction: column;
+  }
+
+  .finova-login-panel--hero h1 {
+    max-width: 100%;
+    font-size: clamp(1.8rem, 9vw, 2.5rem);
+  }
+
+  .finova-login-points li {
+    margin-bottom: 10px;
+    padding: 12px 14px;
+  }
+
+  .finova-grid,
+  .finova-metric-grid {
+    grid-template-columns: 1fr;
+  }
+}

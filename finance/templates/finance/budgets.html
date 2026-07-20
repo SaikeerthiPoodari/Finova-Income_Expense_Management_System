@@ -1,0 +1,42 @@
+{% extends "finance/base.html" %}
+{% block title %}Budgets | Finova Pro{% endblock %}
+{% block content %}
+<section class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <h3 class="mb-4 text-lg font-semibold">Set Monthly Budget</h3>
+    <p class="mb-3 text-xs text-slate-500">Use <strong>All Categories</strong> to apply the same budget to every category.</p>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+          {{ field }}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-xl bg-slate-900 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900">Save Budget</button>
+    </form>
+  </article>
+
+  <article class="glass-card rounded-2xl p-6 shadow-lg xl:col-span-2">
+    <h3 class="mb-4 text-lg font-semibold">Budget Progress</h3>
+    {% if budgets %}
+      <div class="space-y-4">
+        {% for budget in budgets %}
+          <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+            <div class="mb-2 flex items-center justify-between">
+              <p class="font-semibold">{{ budget.category.name }} - {{ budget.month }}/{{ budget.year }}</p>
+              <p class="text-sm">${{ budget.spent_amount|floatformat:2 }} / ${{ budget.amount|floatformat:2 }}</p>
+            </div>
+            <div class="h-3 rounded-full bg-slate-200 dark:bg-slate-700">
+              <div class="h-3 rounded-full {% if budget.progress_percent > 90 %}bg-rose-500{% else %}bg-cyan-500{% endif %}" style="width: {{ budget.progress_percent }}%;"></div>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Remaining: ${{ budget.remaining_amount|floatformat:2 }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">No budgets yet.</div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

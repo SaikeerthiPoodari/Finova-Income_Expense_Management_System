@@ -1,0 +1,34 @@
+<header class="sticky top-0 z-20 border-b border-slate-200/70 bg-white/70 px-4 py-4 backdrop-blur-lg sm:px-6 lg:px-8 dark:border-slate-700 dark:bg-slate-900/70">
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button id="menuButton" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 transition hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Toggle Sidebar">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% if is_bank_user %}Bank Operations Workspace{% else %}Fintech Command Center{% endif %}</p>
+        <h2 class="text-xl font-semibold">{% if is_bank_user %}{{ bank_display_name }} Control Center{% else %}Welcome, {{ request.user.first_name|default:request.user.username }}{% endif %}</h2>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      {% if not is_bank_user %}
+      <a href="{% url 'transactions' %}?autostart_scan=1#scan-pay" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-200 bg-cyan-50 text-cyan-700 transition hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/30 dark:text-cyan-200 dark:hover:bg-cyan-950/50" aria-label="Scan and pay">
+        <i class="fa-solid fa-qrcode"></i>
+      </a>
+      {% endif %}
+      <a href="{% url 'notifications' %}" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Notifications">
+        <i class="fa-solid fa-bell"></i>
+        {% if nav_unread_notifications %}
+          <span class="absolute right-1 top-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">{{ nav_unread_notifications }}</span>
+        {% endif %}
+      </a>
+      <button id="darkModeToggle" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label="Toggle Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <a href="{% url 'profile' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+        <i class="fa-solid fa-circle-user"></i>
+        <span class="hidden sm:inline">{% if is_bank_user %}Bank Profile{% else %}Profile{% endif %}</span>
+      </a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,123 @@
+{% extends "finance/base.html" %}
+{% block title %}Autopays | Finova Pro{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <article class="glass-card rounded-2xl p-6 shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h3 class="text-lg font-semibold">Loan Autopays</h3>
+        <p class="mt-1 text-sm text-slate-500">Manage which loans auto-debit, which account they use, and whether they are running or paused.</p>
+      </div>
+      <a href="{% url 'loans' %}" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700">Go to Loans</a>
+    </div>
+  </article>
+
+  <section class="grid grid-cols-1 gap-6 xl:grid-cols-[1.5fr_0.9fr]">
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h3 class="mb-4 text-lg font-semibold">Your autopay rules</h3>
+      {% if autopay_rows %}
+        <div class="space-y-4">
+          {% for row in autopay_rows %}
+            <div class="rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-base font-semibold">{{ row.loan.name }}</h4>
+                  <p class="mt-1 text-sm text-slate-500">Next due: {{ row.loan.next_due_date|default:"-" }} | EMI: ${{ row.loan.monthly_payment|floatformat:2 }}</p>
+                </div>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold {% if row.status_tone == 'emerald' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200{% else %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200{% endif %}">
+                  {{ row.status_label }}
+                </span>
+              </div>
+
+              <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-900/60">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Auto-debit account</p>
+                  <p class="mt-2 font-medium">{{ row.loan.disbursement_account.name|default:"Not selected" }}</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-900/60">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Loan status</p>
+                  <p class="mt-2 font-medium">{{ row.loan.get_status_display }}</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-900/60">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Remaining balance</p>
+                  <p class="mt-2 font-medium">${{ row.loan.remaining_balance|floatformat:2 }}</p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-2">
+                {% if row.loan.auto_pay_enabled %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="pause_autopay">
+                    <input type="hidden" name="loan_id" value="{{ row.loan.id }}">
+                    <button class="rounded-xl border border-amber-300 px-4 py-2 text-sm font-medium text-amber-700 dark:border-amber-700 dark:text-amber-200">Pause</button>
+                  </form>
+                {% else %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="resume_autopay">
+                    <input type="hidden" name="loan_id" value="{{ row.loan.id }}">
+                    <button class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white">Resume</button>
+                  </form>
+                {% endif %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="stop_autopay">
+                  <input type="hidden" name="loan_id" value="{{ row.loan.id }}">
+                  <button class="rounded-xl border border-rose-300 px-4 py-2 text-sm font-medium text-rose-700 dark:border-rose-800 dark:text-rose-200">Stop</button>
+                </form>
+              </div>
+
+              <details class="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                <summary class="cursor-pointer text-sm font-semibold">Edit autopay settings</summary>
+                <form method="post" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="edit_autopay">
+                  {{ row.form.loan_id }}
+                  <div>
+                    <label class="mb-1 block text-sm font-medium">{{ row.form.source_account.label }}</label>
+                    {{ row.form.source_account }}
+                  </div>
+                  <div class="flex items-center gap-2 pt-6">
+                    {{ row.form.enable_auto_pay }}
+                    <label class="text-sm font-medium" for="{{ row.form.enable_auto_pay.id_for_label }}">Enable autopay</label>
+                  </div>
+                  <div class="md:col-span-2">
+                    <button class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-200 dark:text-slate-900">Save changes</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">
+          No loans found yet. Once you apply for a loan, its autopay controls will appear here.
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="glass-card rounded-2xl p-6 shadow-lg">
+      <h3 class="mb-4 text-lg font-semibold">Recent autopay events</h3>
+      {% if recent_autopay_notifications %}
+        <div class="space-y-3">
+          {% for item in recent_autopay_notifications %}
+            <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-sm font-semibold">{{ item.title }}</p>
+                <span class="text-xs text-slate-500">{{ item.created_at|date:"M d, H:i" }}</span>
+              </div>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ item.message }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">
+          No autopay events yet.
+        </div>
+      {% endif %}
+    </article>
+  </section>
+</section>
+{% endblock %}
